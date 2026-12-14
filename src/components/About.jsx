@@ -1,791 +1,476 @@
-import { useRef } from "react";
+import {
+  ArrowUpRight,
+  GraduationCap,
+  MapPin,
+  UsersRound,
+} from "lucide-react";
 import {
   motion,
-  useScroll,
-  useTransform,
+  useMotionValue,
   useReducedMotion,
+  useSpring,
 } from "framer-motion";
 import aboutImage from "../assets/about.png";
 
-/* =====================================================
-   SHARED EASING & VARIANTS
-===================================================== */
-
 const EASE = [0.22, 1, 0.36, 1];
 
-const headerContainer = {
+const headerVariants = {
   hidden: {},
   visible: {
     transition: {
-      staggerChildren: 0.12,
-      delayChildren: 0.05,
+      delayChildren: 0.04,
+      staggerChildren: 0.1,
     },
   },
 };
 
-const eyebrowVariant = {
-  hidden: { opacity: 0, y: 18 },
+const eyebrowVariants = {
+  hidden: { opacity: 0, y: 8 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.7, ease: EASE },
+    transition: { duration: 0.5, ease: EASE },
   },
 };
 
-const lineVariant = {
-  hidden: { y: "115%" },
+const headingLineVariants = {
+  hidden: { y: "110%" },
   visible: {
     y: "0%",
-    transition: { duration: 0.95, ease: EASE },
+    transition: { duration: 0.72, ease: EASE },
   },
 };
 
-const textContainer = {
+const gridVariants = {
   hidden: {},
   visible: {
     transition: {
-      staggerChildren: 0.14,
-      delayChildren: 0.1,
+      delayChildren: 0.08,
+      staggerChildren: 0.09,
     },
   },
 };
 
-const paragraphVariant = {
-  hidden: { opacity: 0, y: 26, filter: "blur(6px)" },
+const cardVariants = {
+  hidden: { opacity: 0, y: 20 },
   visible: {
     opacity: 1,
     y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 0.85, ease: EASE },
+    transition: { duration: 0.62, ease: EASE },
+  },
+};
+
+const portraitImageVariants = {
+  hidden: { opacity: 0, clipPath: "inset(0 0 100% 0)" },
+  visible: {
+    opacity: 1,
+    clipPath: "inset(0 0 0% 0)",
+    transition: { duration: 0.78, ease: EASE, delay: 0.08 },
+  },
+};
+
+const codeLinesVariants = {
+  hidden: {},
+  visible: {
+    transition: { staggerChildren: 0.075 },
+  },
+};
+
+const codeLineVariants = {
+  hidden: { opacity: 0, y: 5 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.28, ease: EASE },
   },
 };
 
 function About() {
-  const sectionRef = useRef(null);
-  const reduce = useReducedMotion();
+  const reduceMotion = useReducedMotion();
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  const imageX = useSpring(pointerX, { stiffness: 110, damping: 22 });
+  const imageY = useSpring(pointerY, { stiffness: 110, damping: 22 });
 
-  /* =====================================================
-     SCROLL PARALLAX
-  ===================================================== */
+  const handlePortraitPointerMove = (event) => {
+    if (
+      reduceMotion ||
+      event.pointerType !== "mouse" ||
+      window.innerWidth < 1024
+    ) {
+      return;
+    }
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
-  });
+    const bounds = event.currentTarget.getBoundingClientRect();
+    pointerX.set(((event.clientX - bounds.left) / bounds.width - 0.5) * 6);
+    pointerY.set(((event.clientY - bounds.top) / bounds.height - 0.5) * 6);
+  };
 
-  const glowLeftY = useTransform(scrollYProgress, [0, 1], [70, -70]);
-  const glowRightY = useTransform(scrollYProgress, [0, 1], [-55, 65]);
-  const visualY = useTransform(scrollYProgress, [0, 1], [45, -45]);
+  const resetPortraitPointer = () => {
+    pointerX.set(0);
+    pointerY.set(0);
+  };
+
+  const revealProps = reduceMotion
+    ? { initial: false }
+    : {
+        initial: "hidden",
+        whileInView: "visible",
+        viewport: { once: true, amount: 0.16 },
+      };
 
   return (
-    <section
-      ref={sectionRef}
-      id="about"
-      className="relative isolate w-full overflow-hidden bg-[#F0E4B8] px-6 py-24 sm:px-8 lg:px-10 lg:py-32"
-    >
-      {/* =================================================
-          BACKGROUND DECORATION (glow only — no grid)
-      ================================================= */}
-
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        {/* Soft glow — left */}
-        <motion.div
-          style={{ y: reduce ? 0 : glowLeftY }}
-          className="
-            absolute
-            left-[-120px]
-            top-[15%]
-            h-[320px]
-            w-[320px]
-            rounded-full
-            bg-[#3A4A78]/[0.06]
-            blur-[100px]
-          "
-        />
-
-        {/* Soft glow — right */}
-        <motion.div
-          style={{ y: reduce ? 0 : glowRightY }}
-          className="
-            absolute
-            right-[-100px]
-            bottom-[5%]
-            h-[300px]
-            w-[300px]
-            rounded-full
-            bg-[#596A99]/[0.07]
-            blur-[100px]
-          "
-        />
-      </div>
-
-      <div className="relative z-10 mx-auto max-w-7xl">
-        {/* =================================================
-            SECTION HEADER
-        ================================================= */}
-
-        <motion.div
-          variants={headerContainer}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.3 }}
-          className="mb-14 max-w-2xl"
-        >
-          {/* Eyebrow */}
-          <motion.div
-            variants={eyebrowVariant}
-            className="mb-4 flex items-center gap-3"
+    <>
+      <style>{`
+        section#about {
+          background-color: var(--portfolio-background) !important;
+        }
+      `}</style>
+      <section
+        id="about"
+        aria-labelledby="about-title"
+        className="w-full bg-[var(--portfolio-background)] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-28"
+      >
+        <div className="mx-auto max-w-7xl">
+          <motion.header
+            variants={headerVariants}
+            {...revealProps}
+            className="mb-9 sm:mb-11 lg:mb-12"
           >
-            <motion.span
-              initial={{ scaleX: 0 }}
-              whileInView={{ scaleX: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8, delay: 0.2, ease: EASE }}
-              className="h-px w-8 origin-left bg-[#596A99]/60"
-            />
-
-            <p
-              className="
-                text-sm
-                font-semibold
-                uppercase
-                tracking-[0.25em]
-                text-[#596A99]
-              "
-            >
-              About Me
-            </p>
-          </motion.div>
-
-          {/* Headline — masked line reveal */}
-          <h2
-            className="
-              text-4xl
-              font-black
-              leading-[1.08]
-              tracking-[-0.03em]
-              text-[#3A4A78]
-              sm:text-5xl
-              lg:text-6xl
-            "
-          >
-            <span className="block overflow-hidden">
-              <motion.span variants={lineVariant} className="block">
-                Building with
-              </motion.span>
-            </span>
-
-            <span className="block overflow-hidden">
-              <motion.span
-                variants={lineVariant}
-                className="
-                  block
-                  bg-gradient-to-r
-                  from-[#596A99]
-                  via-[#3A4A78]
-                  to-[#596A99]
-                  bg-[length:200%_100%]
-                  bg-clip-text
-                  text-transparent
-                "
-                animate={
-                  reduce
-                    ? {}
-                    : { backgroundPosition: ["0% 50%", "200% 50%"] }
-                }
-                transition={{
-                  duration: 9,
-                  repeat: Infinity,
-                  ease: "linear",
-                }}
-              >
-                purpose & technology.
-              </motion.span>
-            </span>
-          </h2>
-        </motion.div>
-
-        {/* =================================================
-            MAIN CONTENT
-        ================================================= */}
-
-        <div
-          className="
-            grid
-            items-center
-            gap-14
-            lg:grid-cols-[0.9fr_1.1fr]
-          "
-        >
-          {/* =================================================
-              LEFT IMAGE
-          ================================================= */}
-
-          <motion.div
-            style={{ y: reduce ? 0 : visualY }}
-            initial={{ opacity: 0, x: -100 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 1.1, ease: EASE }}
-            className="
-              relative
-              flex
-              min-h-[460px]
-              items-center
-              justify-center
-              lg:min-h-[560px]
-              lg:justify-start
-            "
-          >
-            {/* ============================================
-                AMBIENT GLOW BEHIND SUBJECT
-            ============================================ */}
-
             <motion.div
-              animate={
-                reduce
-                  ? {}
-                  : {
-                      scale: [1, 1.15, 1],
-                      opacity: [0.4, 0.7, 0.4],
-                    }
-              }
-              transition={{
-                duration: 9,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-              className="
-                pointer-events-none
-                absolute
-                left-[8%]
-                top-[18%]
-                h-[280px]
-                w-[280px]
-                rounded-full
-                bg-[#596A99]/25
-                blur-[80px]
-                lg:h-[380px]
-                lg:w-[380px]
-              "
-            />
-
-            {/* ============================================
-                ABSTRACT BACKGROUND ELEMENTS
-            ============================================ */}
-
-            <motion.div
-              initial={{ opacity: 0, scale: 0.7 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 1.2, delay: 0.2 }}
-              className="
-                absolute
-                left-[5%]
-                top-[8%]
-                h-[330px]
-                w-[330px]
-                lg:h-[440px]
-                lg:w-[440px]
-              "
+              variants={eyebrowVariants}
+              className="mb-4 flex items-center gap-3"
             >
-              <motion.div
-                animate={reduce ? {} : { rotate: [-12, -2, -12] }}
-                transition={{
-                  duration: 16,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-                className="
-                  h-full
-                  w-full
-                  rounded-[45%]
-                  border
-                  border-[#3A4A78]/10
-                "
-              />
+              <span className="h-px w-8 bg-[var(--portfolio-accent)]" />
+              <p className="text-xs font-medium uppercase tracking-[0.2em] text-[var(--portfolio-text-secondary)] sm:text-sm">
+                About Me
+              </p>
             </motion.div>
 
-            {/* Second abstract frame */}
-
-            <motion.div
-              initial={{ opacity: 0, scale: 0.7 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 1.2, delay: 0.35 }}
-              className="
-                absolute
-                left-[10%]
-                top-[12%]
-                h-[300px]
-                w-[300px]
-                lg:h-[410px]
-                lg:w-[410px]
-              "
+            <h2
+              id="about-title"
+              className="text-[clamp(2rem,4.2vw,4rem)] font-bold leading-[1.05] tracking-[-0.045em]"
             >
-              <motion.div
-                animate={reduce ? {} : { rotate: [12, 3, 12] }}
-                transition={{
-                  duration: 20,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-                className="
-                  h-full
-                  w-full
-                  rounded-[45%]
-                  border
-                  border-[#596A99]/10
-                "
-              />
-            </motion.div>
-
-            {/* ============================================
-                FLOOR SHADOW
-            ============================================ */}
-
-            <motion.div
-              initial={{ opacity: 0, scaleX: 0.4 }}
-              whileInView={{ opacity: 1, scaleX: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 1, delay: 0.5 }}
-              className="
-                absolute
-                bottom-[7%]
-                left-[12%]
-                h-[35px]
-                w-[270px]
-                rounded-full
-                bg-[#3A4A78]/20
-                blur-[25px]
-                lg:bottom-[8%]
-                lg:w-[360px]
-              "
-            />
-
-            {/* ============================================
-                IMAGE
-            ============================================ */}
-
-            <motion.div
-              initial={{ opacity: 0, y: 30, scale: 0.94 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              whileHover={{ scale: 1.03 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.9, ease: EASE }}
-              className="
-                relative
-                z-10
-                flex
-                w-full
-                items-end
-                justify-center
-                lg:justify-start
-              "
-            >
-              <motion.div
-                animate={reduce ? {} : { y: [0, -14, 0] }}
-                transition={{
-                  duration: 6,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-                className="
-                  relative
-                  z-10
-                  flex
-                  w-full
-                  justify-center
-                  lg:justify-start
-                "
-              >
-                <img
-                  src={aboutImage}
-                  alt="Altaf Shaikh"
-                  className="
-                    relative
-                    z-10
-                    h-auto
-                    w-[78%]
-                    max-w-[430px]
-                    object-contain
-                    drop-shadow-[0_30px_35px_rgba(58,74,120,0.18)]
-                    sm:w-[65%]
-                    lg:w-[88%]
-                    lg:max-w-[500px]
-                  "
-                />
-              </motion.div>
-            </motion.div>
-
-            {/* ============================================
-                FLOATING LABEL
-            ============================================ */}
-
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7, delay: 0.7 }}
-              className="
-                absolute
-                bottom-[13%]
-                left-[3%]
-                z-20
-                hidden
-                sm:block
-              "
-            >
-              <motion.div
-                animate={reduce ? {} : { y: [0, -7, 0] }}
-                transition={{
-                  duration: 5,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-                className="
-                  relative
-                  overflow-hidden
-                  rounded-full
-                  border
-                  border-[#D9CC9C]
-                  bg-[#F0E4B8]/80
-                  px-4
-                  py-2
-                  shadow-[0_10px_30px_-18px_rgba(58,74,120,0.6)]
-                  backdrop-blur-md
-                "
-              >
-                {/* shimmer sweep */}
+              <span className="block overflow-hidden pb-1">
                 <motion.span
-                  aria-hidden="true"
-                  animate={
-                    reduce ? {} : { x: ["-160%", "160%"] }
-                  }
-                  transition={{
-                    duration: 4.5,
-                    repeat: Infinity,
-                    repeatDelay: 2.5,
-                    ease: "easeInOut",
-                  }}
-                  className="
-                    pointer-events-none
-                    absolute
-                    inset-y-0
-                    left-0
-                    w-1/2
-                    bg-gradient-to-r
-                    from-transparent
-                    via-white/45
-                    to-transparent
-                  "
-                />
-
-                <p
-                  className="
-                    relative
-                    text-[9px]
-                    font-bold
-                    uppercase
-                    tracking-[0.22em]
-                    text-[#3A4A78]
-                  "
+                  variants={headingLineVariants}
+                  className="block text-[var(--portfolio-text-primary)]"
                 >
-                  AI • ML • FULL STACK
-                </p>
-              </motion.div>
-            </motion.div>
+                  Curious mind.
+                </motion.span>
+              </span>
+              <span className="block overflow-hidden pb-1">
+                <motion.span
+                  variants={headingLineVariants}
+                  className="motion-illuminate block text-[var(--portfolio-accent)]"
+                >
+                  Engineering mindset.
+                </motion.span>
+              </span>
+            </h2>
+          </motion.header>
 
-            {/* Small technical number */}
-
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8, delay: 0.9, ease: EASE }}
-              className="
-                absolute
-                right-[8%]
-                top-[12%]
-                z-20
-                hidden
-                font-mono
-                text-[10px]
-                tracking-[0.2em]
-                text-[#596A99]/50
-                lg:block
-              "
+          <motion.div
+            variants={gridVariants}
+            {...revealProps}
+            className="grid gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-12"
+          >
+            <motion.article
+              variants={cardVariants}
+              whileHover={reduceMotion ? undefined : { y: -3 }}
+              transition={{ duration: 0.25, ease: EASE }}
+              onPointerMove={handlePortraitPointerMove}
+              onPointerLeave={resetPortraitPointer}
+              aria-labelledby="about-portrait-title"
+              className="relative hidden min-h-[430px] min-w-0 flex-col overflow-hidden rounded-[20px] border border-[var(--portfolio-border)] bg-[var(--portfolio-background-secondary)] p-4 shadow-[0_12px_34px_-28px_rgba(23,60,55,0.35)] transition-shadow duration-300 hover:border-[var(--portfolio-text-secondary)]/35 hover:shadow-[0_18px_38px_-28px_rgba(23,60,55,0.42)] sm:min-h-[490px] sm:p-6 md:col-span-2 lg:col-span-5 lg:row-span-2 lg:min-h-[540px] lg:flex"
             >
-              01 / ABOUT
-            </motion.div>
-          </motion.div>
-
-          {/* =================================================
-              RIGHT CONTENT
-          ================================================= */}
-
-          <div>
-            {/* =================================================
-                ABOUT TEXT
-            ================================================= */}
-
-            <motion.div
-              variants={textContainer}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.25 }}
-            >
-              <motion.p
-                variants={paragraphVariant}
-                className="
-                  max-w-2xl
-                  text-lg
-                  leading-8
-                  text-[#596A99]
-                "
-              >
-                I'm Altaf Shaikh, a final-year Computer Science &
-                Engineering student passionate about Artificial
-                Intelligence, Machine Learning, and modern web
-                development.
-              </motion.p>
-
-              <motion.p
-                variants={paragraphVariant}
-                className="
-                  mt-6
-                  max-w-2xl
-                  text-lg
-                  leading-8
-                  text-[#596A99]
-                "
-              >
-                I enjoy turning ideas into practical applications by
-                combining AI/ML with full-stack technologies. My focus
-                is on building useful, scalable, and user-friendly
-                digital experiences.
-              </motion.p>
-
-              <motion.p
-                variants={paragraphVariant}
-                className="
-                  mt-6
-                  max-w-2xl
-                  text-lg
-                  leading-8
-                  text-[#596A99]
-                "
-              >
-                Alongside academics, I actively work on projects,
-                hackathons, and technology communities where I get to
-                learn, experiment, and solve real-world problems.
-              </motion.p>
-            </motion.div>
-
-            {/* =================================================
-                EDUCATION
-            ================================================= */}
-
-            <motion.div
-              initial={{ opacity: 0, y: 45 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.8, delay: 0.3, ease: EASE }}
-              className="mt-10"
-            >
-              <motion.div
-                whileHover={reduce ? {} : { y: -6 }}
-                transition={{
-                  type: "spring",
-                  stiffness: 260,
-                  damping: 22,
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-80"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(rgba(83,98,92,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(83,98,92,0.07) 1px, transparent 1px)",
+                  backgroundSize: "30px 30px",
                 }}
-                className="
-                  group
-                  relative
-                  overflow-hidden
-                  rounded-2xl
-                  border
-                  border-[#3A4A78]/10
-                  bg-white/35
-                  p-6
-                  shadow-[0_18px_50px_-32px_rgba(58,74,120,0.55)]
-                  backdrop-blur-sm
-                  transition-shadow
-                  duration-500
-                  hover:shadow-[0_30px_65px_-30px_rgba(58,74,120,0.55)]
-                  sm:p-7
-                "
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-1/2 top-[7%] aspect-square w-[68%] -translate-x-1/2 rounded-full border border-[var(--portfolio-text-secondary)]/15"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-1/2 top-[13%] aspect-square w-[55%] -translate-x-1/2 rounded-full border border-[var(--portfolio-text-secondary)]/10"
+              />
+
+              <div className="relative z-10 flex min-h-0 flex-1 items-end justify-center">
+                <motion.div
+                  variants={portraitImageVariants}
+                  style={{ x: imageX, y: imageY }}
+                  className="flex h-full w-full items-end justify-center"
+                >
+                  <img
+                    src={aboutImage}
+                    alt="Altaf Shaikh sitting in a relaxed pose"
+                    className="block max-h-[350px] w-full max-w-[410px] object-contain object-bottom sm:max-h-[415px] lg:max-h-[480px]"
+                  />
+                </motion.div>
+              </div>
+
+              <div className="relative z-10 mt-3 flex items-end justify-between gap-3 border-t border-[var(--portfolio-text-secondary)]/20 pt-4">
+                <div>
+                  <h3
+                    id="about-portrait-title"
+                    className="text-xl font-semibold tracking-[-0.03em] text-[var(--portfolio-text-primary)] sm:text-2xl"
+                  >
+                    Altaf Shaikh
+                  </h3>
+                  <p className="mt-1 text-sm text-[var(--portfolio-text-secondary)]">
+                    Full Stack Developer
+                  </p>
+                </div>
+                <span className="hidden rounded-full border border-[var(--portfolio-text-secondary)]/20 bg-white/50 px-3 py-1.5 text-[10px] tracking-wide text-[var(--portfolio-text-secondary)] sm:inline-flex">
+                  PROFILE / 01
+                </span>
+              </div>
+            </motion.article>
+
+            <motion.article
+              variants={cardVariants}
+              whileHover={reduceMotion ? undefined : { y: -3 }}
+              transition={{ duration: 0.25, ease: EASE }}
+              aria-labelledby="about-intro-title"
+              className="min-w-0 rounded-[20px] border border-[var(--portfolio-border)] bg-[var(--portfolio-surface)] p-5 shadow-[0_12px_34px_-30px_rgba(23,60,55,0.3)] transition-all duration-300 hover:border-[var(--portfolio-text-secondary)]/35 hover:shadow-[0_18px_38px_-28px_rgba(23,60,55,0.38)] sm:p-7 md:col-span-2 lg:col-span-7"
+            >
+              <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--portfolio-text-muted)]">
+                Who I am
+              </p>
+              <h3
+                id="about-intro-title"
+                className="mt-3 text-2xl font-semibold leading-tight tracking-[-0.035em] text-[var(--portfolio-text-primary)] sm:text-[28px]"
               >
-                {/* Accent bar */}
-                <span
-                  aria-hidden="true"
-                  className="
-                    absolute
-                    left-0
-                    top-0
-                    h-full
-                    w-[3px]
-                    origin-top
-                    scale-y-[0.35]
-                    bg-gradient-to-b
-                    from-[#3A4A78]
-                    via-[#596A99]
-                    to-transparent
-                    transition-transform
-                    duration-700
-                    ease-out
-                    group-hover:scale-y-100
-                  "
-                />
-
-                {/* Soft inner glow on hover */}
-                <span
-                  aria-hidden="true"
-                  className="
-                    pointer-events-none
-                    absolute
-                    -right-16
-                    -top-16
-                    h-40
-                    w-40
-                    rounded-full
-                    bg-[#596A99]/15
-                    opacity-0
-                    blur-3xl
-                    transition-opacity
-                    duration-700
-                    group-hover:opacity-100
-                  "
-                />
-
-                <p
-                  className="
-                    relative
-                    text-xs
-                    font-bold
-                    uppercase
-                    tracking-[0.2em]
-                    text-[#596A99]
-                  "
-                >
-                  Education
+                Building software with purpose.
+              </h3>
+              <div className="mt-4 max-w-3xl space-y-3 text-[15px] leading-[1.7] text-[var(--portfolio-text-secondary)] sm:text-base">
+                <p>
+                  I&apos;m Altaf Shaikh, a final-year Computer Science and
+                  Engineering student focused on full-stack development and
+                  artificial intelligence.
                 </p>
-
-                <h3
-                  className="
-                    relative
-                    mt-3
-                    text-xl
-                    font-bold
-                    leading-8
-                    text-[#3A4A78]
-                    sm:text-2xl
-                  "
-                >
-                  B.Tech — Computer Science & Engineering
-                </h3>
-
-                <p
-                  className="
-                    relative
-                    mt-2
-                    text-sm
-                    leading-6
-                    text-[#596A99]
-                  "
-                >
-                  Sanjeevan Engineering & Technology Institute
+                <p>
+                  I enjoy building responsive web applications, real-time
+                  systems, and AI-enabled solutions that address practical
+                  challenges. My approach combines thoughtful design, clean code,
+                  and continuous learning to create meaningful digital
+                  experiences.
                 </p>
+                <p>
+                  Beyond development, I actively participate in hackathons and
+                  technology communities to collaborate, explore new ideas, and
+                  strengthen my engineering skills.
+                </p>
+              </div>
+            </motion.article>
 
-                {/* ============================================
-                    LOCATION
-                ============================================ */}
+            <motion.article
+              variants={cardVariants}
+              whileHover={reduceMotion ? undefined : { y: -3 }}
+              transition={{ duration: 0.25, ease: EASE }}
+              aria-labelledby="about-education-title"
+              className="relative min-w-0 overflow-hidden rounded-[20px] border border-[var(--portfolio-accent)] bg-[var(--portfolio-accent)] p-5 text-white shadow-[0_14px_36px_-28px_rgba(23,60,55,0.48)] transition-shadow duration-300 hover:shadow-[0_20px_40px_-27px_rgba(23,60,55,0.55)] sm:p-7 md:col-span-2 lg:col-span-7"
+            >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-10 -top-14 h-44 w-44 rounded-full border border-white/10"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-3 -top-7 h-32 w-32 rounded-full border border-white/10"
+              />
 
-                <motion.a
+              <div className="relative z-10 flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-white/70">
+                    Education
+                  </p>
+                  <h3
+                    id="about-education-title"
+                    className="mt-3 max-w-xl text-xl font-semibold leading-snug tracking-[-0.025em] text-white sm:text-2xl"
+                  >
+                    B.Tech — Computer Science &amp; Engineering
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-white/75 sm:text-[15px]">
+                    Sanjeevan Engineering &amp; Technology Institute
+                  </p>
+                </div>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-[var(--portfolio-background)]">
+                  <GraduationCap aria-hidden="true" size={19} strokeWidth={1.7} />
+                </span>
+              </div>
+
+              <div className="relative z-10 mt-5 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-white/15 pt-4 sm:gap-x-8">
+                <div>
+                  <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-white/60">
+                    Duration
+                  </p>
+                  <p className="mt-1 text-sm font-medium text-white">
+                    2023 – 2027 <span className="text-white/65">(Expected)</span>
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-white/60">
+                    CGPA
+                  </p>
+                  <p className="mt-1 text-sm font-medium text-white">7.3 / 10</p>
+                </div>
+                <a
                   href="https://www.google.com/maps/search/?api=1&query=Sanjeevan+Engineering+and+Technology+Institute+Panhala+Kolhapur+Maharashtra"
                   target="_blank"
                   rel="noopener noreferrer"
-                  whileHover={reduce ? {} : { x: 4 }}
-                  transition={{
-                    type: "spring",
-                    stiffness: 320,
-                    damping: 24,
-                  }}
-                  className="
-                    group/link
-                    relative
-                    mt-5
-                    inline-flex
-                    items-center
-                    gap-2
-                    text-sm
-                    font-semibold
-                    text-[#3A4A78]
-                    transition-colors
-                    duration-300
-                    hover:text-[#596A99]
-                  "
+                  aria-label="View Sanjeevan Engineering and Technology Institute in Panhala, Kolhapur, Maharashtra on Google Maps"
+                  className="group/location col-span-2 inline-flex w-fit max-w-full items-center gap-2 rounded-md text-sm text-white/80 transition-colors duration-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:text-[15px]"
                 >
-                  <motion.svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    animate={reduce ? {} : { y: [0, -3, 0] }}
-                    transition={{
-                      duration: 2.4,
-                      repeat: Infinity,
-                      ease: "easeInOut",
-                    }}
-                    className="h-5 w-5 shrink-0"
-                  >
-                    <path
-                      d="M20 10.2C20 15.5 12 22 12 22S4 15.5 4 10.2C4 5.67 7.58 2 12 2s8 3.67 8 8.2Z"
-                      fill="#EA4335"
-                    />
-
-                    <circle
-                      cx="12"
-                      cy="10"
-                      r="3"
-                      fill="white"
-                    />
-                  </motion.svg>
-
-                  <span className="relative">
-                    <span
-                      className="
-                        underline
-                        decoration-[#596A99]/40
-                        underline-offset-4
-                      "
-                    >
-                      Panhala, Kolhapur, Maharashtra
-                    </span>
-
-                    <span
-                      aria-hidden="true"
-                      className="
-                        absolute
-                        -bottom-1
-                        left-0
-                        h-px
-                        w-0
-                        bg-[#3A4A78]
-                        transition-all
-                        duration-500
-                        ease-out
-                        group-hover/link:w-full
-                      "
-                    />
+                  <MapPin
+                    aria-hidden="true"
+                    size={16}
+                    className="shrink-0 text-[var(--portfolio-background-secondary)]"
+                    strokeWidth={1.8}
+                  />
+                  <span className="truncate underline decoration-white/30 underline-offset-4 group-hover/location:decoration-white/80">
+                    Panhala, Kolhapur, Maharashtra
                   </span>
-                </motion.a>
-              </motion.div>
-            </motion.div>
-          </div>
+                  <ArrowUpRight
+                    aria-hidden="true"
+                    size={14}
+                    className="shrink-0 opacity-70 transition-transform duration-200 group-hover/location:-translate-y-0.5 group-hover/location:translate-x-0.5"
+                  />
+                </a>
+              </div>
+            </motion.article>
+
+            <motion.article
+              variants={cardVariants}
+              whileHover={reduceMotion ? undefined : { y: -3 }}
+              transition={{ duration: 0.25, ease: EASE }}
+              aria-labelledby="about-mindset-title"
+              className="min-w-0 rounded-[20px] border border-[var(--portfolio-border)] bg-[var(--portfolio-surface)] p-5 shadow-[0_12px_34px_-30px_rgba(23,60,55,0.3)] transition-all duration-300 hover:border-[var(--portfolio-text-secondary)]/35 hover:shadow-[0_18px_38px_-28px_rgba(23,60,55,0.38)] sm:p-6 md:col-span-1 lg:col-span-6"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--portfolio-text-muted)]">
+                    My developer mindset
+                  </p>
+                  <h3
+                    id="about-mindset-title"
+                    className="mt-2 text-lg font-semibold tracking-[-0.025em] text-[var(--portfolio-text-primary)]"
+                  >
+                    Learn by building.
+                  </h3>
+                </div>
+                <span className="rounded-full bg-[var(--portfolio-accent-subtle)] px-2.5 py-1 text-[10px] text-[var(--portfolio-text-secondary)]">
+                  JS
+                </span>
+              </div>
+
+              <div className="mt-4 overflow-hidden rounded-xl border border-[var(--portfolio-border)] bg-[var(--portfolio-accent-subtle)]/60">
+                <div className="flex items-center gap-2 border-b border-[var(--portfolio-border)]/80 px-3 py-2.5">
+                  <span className="h-2 w-2 rounded-full bg-[var(--portfolio-accent)]" />
+                  <span className="h-2 w-2 rounded-full bg-[var(--portfolio-status)]" />
+                  <span className="h-2 w-2 rounded-full bg-[var(--portfolio-border)]" />
+                  <span className="ml-2 text-[11px] text-[var(--portfolio-text-muted)]">
+                    mindset.js
+                  </span>
+                </div>
+
+                <motion.pre
+                  variants={codeLinesVariants}
+                  className="overflow-hidden px-3 py-3.5 text-[11px] leading-[1.75] text-[var(--portfolio-text-primary)] sm:px-4 sm:text-[13px]"
+                >
+                  <code className="block whitespace-pre-wrap break-words">
+                    <motion.span variants={codeLineVariants} className="block">
+                      <span className="text-[var(--portfolio-accent)]">const</span>{" "}
+                      <span className="text-[var(--portfolio-text-primary)]">
+                        mindset
+                      </span>{" "}
+                      = {"{"}
+                    </motion.span>
+                    <motion.span variants={codeLineVariants} className="block">
+                      {"  "}
+                      <span className="text-[var(--portfolio-text-secondary)]">
+                        curiosity
+                      </span>
+                      :{" "}
+                      <span className="text-[var(--portfolio-status)]">true</span>,
+                    </motion.span>
+                    <motion.span variants={codeLineVariants} className="block">
+                      {"  "}
+                      <span className="text-[var(--portfolio-text-secondary)]">
+                        focus
+                      </span>
+                      :{" "}
+                      <span className="text-[var(--portfolio-accent)]">
+                        &quot;Problem solving&quot;
+                      </span>
+                      ,
+                    </motion.span>
+                    <motion.span variants={codeLineVariants} className="block">
+                      {"  "}
+                      <span className="text-[var(--portfolio-text-secondary)]">
+                        approach
+                      </span>
+                      :{" "}
+                      <span className="text-[var(--portfolio-accent)]">
+                        &quot;Learn. Build. Improve.&quot;
+                      </span>
+                    </motion.span>
+                    <motion.span variants={codeLineVariants} className="block">
+                      {"}"};
+                    </motion.span>
+                  </code>
+                </motion.pre>
+              </div>
+            </motion.article>
+
+            <motion.article
+              variants={cardVariants}
+              whileHover={reduceMotion ? undefined : { y: -3 }}
+              transition={{ duration: 0.25, ease: EASE }}
+              aria-labelledby="about-community-title"
+              className="min-w-0 rounded-[20px] border border-[var(--portfolio-border)] bg-[var(--portfolio-accent-subtle)] p-5 shadow-[0_12px_34px_-30px_rgba(23,60,55,0.3)] transition-all duration-300 hover:border-[var(--portfolio-text-secondary)]/35 hover:shadow-[0_18px_38px_-28px_rgba(23,60,55,0.38)] sm:p-6 md:col-span-1 lg:col-span-6"
+            >
+              <div className="flex h-full flex-col">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--portfolio-text-muted)]">
+                    Community &amp; learning
+                  </p>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--portfolio-border)]/80 bg-white/70 text-[var(--portfolio-accent)]">
+                    <UsersRound aria-hidden="true" size={17} strokeWidth={1.8} />
+                  </span>
+                </div>
+                <div className="mt-3">
+                  <h3
+                    id="about-community-title"
+                    className="text-lg font-semibold leading-snug tracking-[-0.025em] text-[var(--portfolio-accent)] sm:text-xl"
+                  >
+                    Google Student Ambassador
+                  </h3>
+                  <p className="mt-1 text-sm font-medium text-[var(--portfolio-text-secondary)]">
+                    Team Gemini
+                  </p>
+                </div>
+                <p className="mt-3 text-sm leading-[1.65] text-[var(--portfolio-text-secondary)]">
+                  Exploring emerging technologies, connecting with developer
+                  communities, and growing through collaboration and continuous
+                  learning.
+                </p>
+                <p className="mt-auto pt-4 text-xs font-medium text-[var(--portfolio-text-muted)]">
+                  May 2026 – Nov 2026
+                </p>
+              </div>
+            </motion.article>
+          </motion.div>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
 
