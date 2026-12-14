@@ -78,9 +78,11 @@ altaf-portfolio/
 │   ├── certificates/
 │   ├── hackathons/
 │   ├── project/
-│   ├── logo.png
+│   ├── images/
+│   │   └── portfolio-logo.webp
+│   ├── favicon.ico
+│   ├── favicon.svg
 │   ├── resume.pdf
-│   └── favicon.svg
 │
 ├── src/
 │   ├── components/
