@@ -1,19 +1,73 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+@font-face {
+  font-family: "General Sans";
+  src: url("/fonts/general-sans-variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 700;
+  font-display: swap;
+}
+
+:root {
+  --font-primary: "General Sans", sans-serif;
+  --portfolio-background: #F5F5F0;
+  --portfolio-background-secondary: #DAE3DB;
+  --portfolio-surface: #FFFFFF;
+  --portfolio-accent: #173C37;
+  --portfolio-text-primary: #171C22;
+  --portfolio-text-secondary: #53625C;
+  --portfolio-border: #D5D8D1;
+  --portfolio-status: #3E8C70;
+  --portfolio-button-text: #FFFFFF;
+  --portfolio-accent-hover: #24534B;
+  --portfolio-accent-subtle: #E8EEE8;
+  --portfolio-text-muted: #68766F;
+}
 
 * {
   box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: #F0E4B8;
-  font-family: 'Inter', sans-serif;
+  background: var(--portfolio-background);
+  color: var(--portfolio-text-primary);
+  font-family: var(--font-primary);
+  font-synthesis: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+pre,
+code,
+kbd,
+samp {
+  font-family: var(--font-primary);
+}
+
+#home {
+  background:
+    radial-gradient(ellipse at 2% 0%, rgba(23, 60, 55, 0.13), transparent 18rem),
+    radial-gradient(ellipse at 100% 100%, rgba(62, 140, 112, 0.12), transparent 22rem),
+    linear-gradient(115deg, #FFFFFF 0%, var(--portfolio-background) 54%, var(--portfolio-accent-subtle) 100%) !important;
+}
+
+#about,
+#projects,
+#certificates,
+.footer-section {
+  background-color: var(--portfolio-background-secondary) !important;
+}
+
+#skills,
+#hackathons,
+#contact {
+  background-color: var(--portfolio-background) !important;
 }
 
 a {
