@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
+import { useScrollReveal } from "../hooks/useScrollReveal";
 import {
   FiAlertCircle,
   FiArrowUpRight,
@@ -43,8 +44,6 @@ function Contact() {
   const sectionRef = useRef(null);
   const formRef = useRef(null);
 
-  const [revealed, setRevealed] = useState(false);
-
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -54,28 +53,7 @@ function Contact() {
   const [sent, setSent] = useState(false);
   const [status, setStatus] = useState("");
   const [copied, setCopied] = useState(false);
-
-  /* ---------------------------------
-     SCROLL REVEAL
-  --------------------------------- */
-
-  useEffect(() => {
-    const element = sectionRef.current;
-    if (!element) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setRevealed(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.12 }
-    );
-
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
+  const revealed = useScrollReveal(sectionRef);
 
   /* ---------------------------------
      FORM INPUT
@@ -139,7 +117,7 @@ function Contact() {
     <section
       id="contact"
       ref={sectionRef}
-      className={`contact-section relative w-full overflow-hidden bg-[#F0E4B8] px-4 py-20 sm:px-6 sm:py-24 md:px-8 lg:px-12 lg:py-28 ${
+      className={`contact-section relative w-full overflow-hidden bg-[var(--portfolio-background)] px-4 py-20 sm:px-6 sm:py-24 md:px-8 lg:px-12 lg:py-28 ${
         revealed ? "is-revealed" : ""
       }`}
     >
@@ -148,8 +126,8 @@ function Contact() {
       --------------------------------- */}
 
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="contact-glow contact-glow-left absolute -left-32 top-20 h-72 w-72 rounded-full bg-[#596A99]/10 blur-3xl" />
-        <div className="contact-glow contact-glow-right absolute -right-32 bottom-10 h-80 w-80 rounded-full bg-[#3A4A78]/10 blur-3xl" />
+        <div className="contact-glow contact-glow-left absolute -left-32 top-20 h-72 w-72 rounded-full bg-[var(--portfolio-text-secondary)]/10 blur-3xl" />
+        <div className="contact-glow contact-glow-right absolute -right-32 bottom-10 h-80 w-80 rounded-full bg-[var(--portfolio-accent)]/10 blur-3xl" />
         <div className="contact-glow-center absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/20 blur-3xl" />
       </div>
 
@@ -160,12 +138,12 @@ function Contact() {
         --------------------------------- */}
 
         <div className="contact-header mb-12 max-w-3xl">
-          <p className="contact-label mb-4 text-[10px] font-bold uppercase tracking-[0.28em] text-[#596A99] sm:text-xs">
+          <p className="contact-label mb-4 text-[10px] font-medium uppercase tracking-[0.28em] text-[var(--portfolio-text-secondary)] sm:text-xs">
             <span className="contact-label-line" aria-hidden="true" />
             Contact
           </p>
 
-          <h2 className="contact-title text-4xl font-black leading-[1.05] tracking-[-0.04em] text-[#26365F] sm:text-5xl lg:text-6xl">
+          <h2 className="contact-title text-4xl font-bold leading-[1.05] tracking-[-0.04em] text-[var(--portfolio-text-primary)] sm:text-5xl lg:text-6xl">
             <span className="contact-title-mask">
               <span className="contact-title-line">
                 Let's build something
@@ -179,7 +157,7 @@ function Contact() {
             </span>
           </h2>
 
-          <p className="contact-desc mt-6 max-w-2xl text-sm leading-7 text-[#26365F]/65 sm:text-base">
+          <p className="contact-desc mt-6 max-w-2xl text-sm leading-7 text-[var(--portfolio-text-primary)]/65 sm:text-base">
             Have an idea, project, opportunity, or just want to
             connect? Drop me a message and let's turn the idea
             into something real.
@@ -196,21 +174,21 @@ function Contact() {
               LEFT — CONTACT DETAILS
           ================================= */}
 
-          <div className="contact-left relative overflow-hidden rounded-[28px] border border-[#D9CC9C] bg-white/55 p-6 shadow-[0_25px_80px_rgba(38,54,95,0.08)] backdrop-blur-xl transition-shadow duration-500 hover:shadow-[0_35px_100px_rgba(38,54,95,0.15)] sm:p-8">
+          <div className="contact-left relative overflow-hidden rounded-[28px] border border-[var(--portfolio-border)] bg-white/55 p-6 shadow-[0_25px_80px_rgba(23,60,55, 0.08)] backdrop-blur-xl transition-shadow duration-500 hover:shadow-[0_35px_100px_rgba(23,60,55, 0.15)] sm:p-8">
 
             {/* Decorative circles */}
-            <div className="pointer-events-none absolute -right-20 -top-20 h-48 w-48 rounded-full border border-[#596A99]/15" />
-            <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full border border-[#596A99]/10" />
+            <div className="pointer-events-none absolute -right-20 -top-20 h-48 w-48 rounded-full border border-[var(--portfolio-text-secondary)]/15" />
+            <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full border border-[var(--portfolio-text-secondary)]/10" />
 
             <div className="relative z-10">
 
               {/* Card label */}
               <div className="mb-7">
-                <span className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#596A99]">
+                <span className="text-[11px] font-medium uppercase tracking-[0.25em] text-[var(--portfolio-text-secondary)]">
                   Contact Details
                 </span>
 
-                <h3 className="mt-2 text-2xl font-bold tracking-tight text-[#26365F]">
+                <h3 className="mt-2 text-2xl font-semibold tracking-tight text-[var(--portfolio-text-primary)]">
                   Let's connect.
                 </h3>
               </div>
@@ -219,15 +197,15 @@ function Contact() {
                   DEVELOPER QUOTE
               --------------------------------- */}
 
-              <div className="contact-quote relative mb-8 overflow-hidden rounded-2xl border border-[#D9CC9C] bg-[#F7F3DE]/75 p-5">
-                <div className="absolute left-0 top-0 h-full w-1 bg-[#3A4A78]" />
+              <div className="contact-quote relative mb-8 overflow-hidden rounded-2xl border border-[var(--portfolio-border)] bg-[var(--portfolio-accent-subtle)]/75 p-5">
+                <div className="absolute left-0 top-0 h-full w-1 bg-[var(--portfolio-accent)]" />
 
-                <p className="pl-3 text-sm font-semibold leading-6 text-[#26365F] sm:text-[15px]">
+                <p className="pl-3 text-sm font-semibold leading-6 text-[var(--portfolio-text-primary)] sm:text-[15px]">
                   "I don't just write code. I turn problems
                   into products."
                 </p>
 
-                <div className="mt-3 pl-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[#596A99]">
+                <div className="mt-3 pl-3 text-[10px] font-medium uppercase tracking-[0.2em] text-[var(--portfolio-text-secondary)]">
                   — Altaf Shaikh
                 </div>
               </div>
@@ -237,18 +215,18 @@ function Contact() {
               --------------------------------- */}
 
               <div className="contact-email mb-6">
-                <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.22em] text-[#596A99]">
+                <div className="mb-2 text-[10px] font-medium uppercase tracking-[0.22em] text-[var(--portfolio-text-secondary)]">
                   Email
                 </div>
 
-                <div className="flex items-center gap-3 rounded-2xl border border-[#D9CC9C] bg-white/55 p-4 transition-all duration-300 hover:-translate-y-1 hover:border-[#596A99]/40 hover:bg-white/80 hover:shadow-[0_15px_30px_-12px_rgba(58,74,120,0.2)]">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#3A4A78] text-white transition-transform duration-500">
+                <div className="flex items-center gap-3 rounded-2xl border border-[var(--portfolio-border)] bg-white/55 p-4 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--portfolio-text-secondary)]/40 hover:bg-white/80 hover:shadow-[0_15px_30px_-12px_rgba(23,60,55, 0.2)]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--portfolio-accent)] text-white transition-transform duration-500">
                     <FiMail size={17} />
                   </div>
 
                   <a
                     href={`mailto:${EMAIL}`}
-                    className="min-w-0 flex-1 truncate text-sm font-semibold text-[#26365F] transition-colors hover:text-[#596A99]"
+                    className="min-w-0 flex-1 truncate text-sm font-semibold text-[var(--portfolio-text-primary)] transition-colors hover:text-[var(--portfolio-text-secondary)]"
                   >
                     {EMAIL}
                   </a>
@@ -257,14 +235,14 @@ function Contact() {
                     type="button"
                     onClick={handleCopyEmail}
                     aria-label="Copy email"
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#D9CC9C] bg-white/70 text-[#3A4A78] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#596A99] hover:bg-white"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--portfolio-border)] bg-white/70 text-[var(--portfolio-text-primary)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--portfolio-text-secondary)] hover:bg-white"
                   >
                     {copied ? <FiCheck size={15} /> : <FiCopy size={15} />}
                   </button>
                 </div>
 
                 {copied && (
-                  <p className="mt-2 ml-1 text-[11px] font-semibold text-[#596A99]">
+                  <p className="mt-2 ml-1 text-[11px] font-semibold text-[var(--portfolio-text-secondary)]">
                     Email copied!
                   </p>
                 )}
@@ -275,7 +253,7 @@ function Contact() {
               --------------------------------- */}
 
               <div className="contact-location mb-8">
-                <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.22em] text-[#596A99]">
+                <div className="mb-2 text-[10px] font-medium uppercase tracking-[0.22em] text-[var(--portfolio-text-secondary)]">
                   Location
                 </div>
 
@@ -283,23 +261,23 @@ function Contact() {
                   href="https://www.google.com/maps/search/?api=1&query=Sanjeevan+Engineering+and+Technology+Institute+Panhala+Kolhapur+Maharashtra"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center gap-3 rounded-2xl border border-[#D9CC9C] bg-white/55 p-4 transition-all duration-300 hover:-translate-y-1 hover:border-[#596A99]/40 hover:bg-white/80 hover:shadow-[0_15px_30px_-12px_rgba(58,74,120,0.2)]"
+                  className="group flex items-center gap-3 rounded-2xl border border-[var(--portfolio-border)] bg-white/55 p-4 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--portfolio-text-secondary)]/40 hover:bg-white/80 hover:shadow-[0_15px_30px_-12px_rgba(23,60,55, 0.2)]"
                 >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#596A99]/10 text-[#3A4A78] transition-all duration-300 group-hover:bg-[#3A4A78] group-hover:text-white">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--portfolio-text-secondary)]/10 text-[var(--portfolio-text-primary)] transition-all duration-300 group-hover:bg-[var(--portfolio-accent-hover)] group-hover:text-white">
                     <FiMapPin size={17} />
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <div className="text-sm font-semibold text-[#26365F]">
+                    <div className="text-sm font-semibold text-[var(--portfolio-text-primary)]">
                       Panhala, Kolhapur
                     </div>
-                    <div className="mt-0.5 text-xs text-[#26365F]/55">
+                    <div className="mt-0.5 text-xs text-[var(--portfolio-text-primary)]/55">
                       Maharashtra, India
                     </div>
                   </div>
 
                   <FiArrowUpRight
-                    className="shrink-0 text-[#596A99] transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1"
+                    className="shrink-0 text-[var(--portfolio-text-secondary)] transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1"
                     size={17}
                   />
                 </a>
@@ -310,7 +288,7 @@ function Contact() {
               --------------------------------- */}
 
               <div>
-                <div className="mb-3 text-[10px] font-bold uppercase tracking-[0.22em] text-[#596A99]">
+                <div className="mb-3 text-[10px] font-medium uppercase tracking-[0.22em] text-[var(--portfolio-text-secondary)]">
                   Find me online
                 </div>
 
@@ -325,7 +303,7 @@ function Contact() {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={social.name}
-                        className="contact-social group relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-[#D9CC9C] bg-white/55 px-4 py-2.5 text-xs font-bold text-[#26365F] transition-all duration-300 hover:-translate-y-1 hover:border-[#3A4A78] hover:bg-[#3A4A78] hover:text-white hover:shadow-[0_15px_30px_-10px_rgba(58,74,120,0.5)]"
+                        className="contact-social group relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-[var(--portfolio-border)] bg-white/55 px-4 py-2.5 text-xs font-semibold text-[var(--portfolio-text-primary)] transition-all duration-300 hover:-translate-y-1 hover:border-[var(--portfolio-text-primary)] hover:bg-[var(--portfolio-accent-hover)] hover:text-white hover:shadow-[0_15px_30px_-10px_rgba(23,60,55, 0.5)]"
                       >
                         {/* Sheen */}
                         <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
@@ -348,27 +326,27 @@ function Contact() {
               RIGHT — FORM
           ================================= */}
 
-          <div className="contact-right relative overflow-hidden rounded-[28px] bg-[#26365F] p-6 shadow-[0_30px_90px_rgba(38,54,95,0.22)] sm:p-8 lg:p-10">
+          <div className="contact-right relative overflow-hidden rounded-[28px] bg-[var(--portfolio-accent)] p-6 shadow-[0_30px_90px_rgba(23,60,55, 0.22)] sm:p-8 lg:p-10">
 
             {/* FORM BACKGROUND GLOW */}
             <div className="pointer-events-none absolute inset-0">
-              <div className="contact-form-glow absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[#596A99]/30 blur-3xl" />
-              <div className="absolute -bottom-32 -left-20 h-72 w-72 rounded-full bg-[#3A4A78]/40 blur-3xl" />
+              <div className="contact-form-glow absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[var(--portfolio-text-secondary)]/30 blur-3xl" />
+              <div className="absolute -bottom-32 -left-20 h-72 w-72 rounded-full bg-[var(--portfolio-accent)]/40 blur-3xl" />
             </div>
 
             <div className="relative z-10">
 
               {/* Form header */}
               <div className="mb-8">
-                <div className="mb-3 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.25em] text-white/45">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#F0E4B8]" />
+                <div className="mb-3 flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.25em] text-white/45">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--portfolio-background)]" />
                   Start a conversation
                 </div>
 
-                <h3 className="text-3xl font-black tracking-[-0.03em] text-white sm:text-4xl">
+                <h3 className="text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
                   Tell me about
                   <br />
-                  <span className="text-[#F0E4B8]">your idea.</span>
+                  <span className="text-[var(--portfolio-background)]">your idea.</span>
                 </h3>
 
                 <p className="mt-4 max-w-lg text-sm leading-6 text-white/55">
@@ -392,7 +370,7 @@ function Contact() {
                 <div className="contact-field">
                   <label
                     htmlFor="contact-name"
-                    className="mb-2 block text-[10px] font-bold uppercase tracking-[0.2em] text-white/55"
+                    className="mb-2 block text-[10px] font-medium uppercase tracking-[0.2em] text-white/55"
                   >
                     Your Name
                   </label>
@@ -407,7 +385,7 @@ function Contact() {
                     autoComplete="name"
                     disabled={sent === "sending"}
                     placeholder="Enter your name"
-                    className="contact-input w-full rounded-2xl border border-white/10 bg-white/[0.07] px-4 py-4 text-sm font-medium text-white outline-none placeholder:text-white/25 transition-all duration-300 focus:border-[#F0E4B8]/60 focus:bg-white/[0.10] focus:ring-4 focus:ring-[#F0E4B8]/10 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="contact-input w-full rounded-2xl border border-white/10 bg-white/[0.07] px-4 py-4 text-sm font-normal text-white outline-none placeholder:text-white/25 transition-all duration-300 focus:border-[var(--portfolio-background)]/60 focus:bg-white/[0.10] focus:ring-4 focus:ring-[var(--portfolio-background)]/10 disabled:cursor-not-allowed disabled:opacity-50"
                   />
                 </div>
 
@@ -415,7 +393,7 @@ function Contact() {
                 <div className="contact-field">
                   <label
                     htmlFor="contact-email"
-                    className="mb-2 block text-[10px] font-bold uppercase tracking-[0.2em] text-white/55"
+                    className="mb-2 block text-[10px] font-medium uppercase tracking-[0.2em] text-white/55"
                   >
                     Email Address
                   </label>
@@ -430,7 +408,7 @@ function Contact() {
                     autoComplete="email"
                     disabled={sent === "sending"}
                     placeholder="you@example.com"
-                    className="contact-input w-full rounded-2xl border border-white/10 bg-white/[0.07] px-4 py-4 text-sm font-medium text-white outline-none placeholder:text-white/25 transition-all duration-300 focus:border-[#F0E4B8]/60 focus:bg-white/[0.10] focus:ring-4 focus:ring-[#F0E4B8]/10 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="contact-input w-full rounded-2xl border border-white/10 bg-white/[0.07] px-4 py-4 text-sm font-normal text-white outline-none placeholder:text-white/25 transition-all duration-300 focus:border-[var(--portfolio-background)]/60 focus:bg-white/[0.10] focus:ring-4 focus:ring-[var(--portfolio-background)]/10 disabled:cursor-not-allowed disabled:opacity-50"
                   />
                 </div>
 
@@ -438,7 +416,7 @@ function Contact() {
                 <div className="contact-field">
                   <label
                     htmlFor="contact-message"
-                    className="mb-2 block text-[10px] font-bold uppercase tracking-[0.2em] text-white/55"
+                    className="mb-2 block text-[10px] font-medium uppercase tracking-[0.2em] text-white/55"
                   >
                     Message
                   </label>
@@ -452,7 +430,7 @@ function Contact() {
                     rows={6}
                     disabled={sent === "sending"}
                     placeholder="Tell me about your project, idea, or opportunity..."
-                    className="contact-input w-full resize-none rounded-2xl border border-white/10 bg-white/[0.07] px-4 py-4 text-sm font-medium leading-6 text-white outline-none placeholder:text-white/25 transition-all duration-300 focus:border-[#F0E4B8]/60 focus:bg-white/[0.10] focus:ring-4 focus:ring-[#F0E4B8]/10 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="contact-input w-full resize-none rounded-2xl border border-white/10 bg-white/[0.07] px-4 py-4 text-sm font-normal leading-6 text-white outline-none placeholder:text-white/25 transition-all duration-300 focus:border-[var(--portfolio-background)]/60 focus:bg-white/[0.10] focus:ring-4 focus:ring-[var(--portfolio-background)]/10 disabled:cursor-not-allowed disabled:opacity-50"
                   />
                 </div>
 
@@ -479,14 +457,14 @@ function Contact() {
                 <button
                   type="submit"
                   disabled={sent === "sending"}
-                  className="contact-submit group relative flex w-full items-center justify-center gap-3 overflow-hidden rounded-2xl bg-[#F0E4B8] px-5 py-4 text-sm font-black text-[#26365F] shadow-[0_12px_30px_rgba(240,228,184,0.12)] transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-[0_18px_40px_rgba(240,228,184,0.18)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+                  className="contact-submit group relative flex w-full items-center justify-center gap-3 overflow-hidden rounded-2xl bg-[var(--portfolio-background)] px-5 py-4 text-sm font-semibold text-[var(--portfolio-text-primary)] shadow-[0_12px_30px_rgba(245,245,240, 0.12)] transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-[0_18px_40px_rgba(245,245,240, 0.18)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
                 >
                   {/* Sheen sweep */}
                   <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/60 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
 
                   {sent === "sending" ? (
                     <>
-                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#26365F]/30 border-t-[#26365F]" />
+                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--portfolio-text-primary)]/30 border-t-[var(--portfolio-text-primary)]" />
                       Sending...
                     </>
                   ) : sent === "success" ? (
@@ -523,7 +501,7 @@ function Contact() {
 
                 <a
                   href={`mailto:${EMAIL}`}
-                  className="hidden text-[10px] font-bold uppercase tracking-[0.16em] text-white/40 transition-colors hover:text-[#F0E4B8] sm:block"
+                  className="hidden text-[10px] font-medium uppercase tracking-[0.16em] text-white/40 transition-colors hover:text-[var(--portfolio-background)] sm:block"
                 >
                   Email directly
                 </a>
@@ -577,7 +555,7 @@ function Contact() {
           display: inline-block;
           width: 32px;
           height: 1px;
-          background: rgba(58, 74, 120, 0.7);
+          background: rgba(23,60,55, 0.7);
           transform-origin: left center;
           scale: 0 1;
           transition: scale 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
@@ -603,14 +581,14 @@ function Contact() {
         .is-revealed .contact-title-line { translate: 0 0; }
 
         .contact-title-accent {
-          color: #596A99;
+          color: var(--portfolio-text-secondary);
           background-image:
             linear-gradient(100deg,
-              #596A99 0%,
-              #596A99 40%,
-              #26365F 50%,
-              #596A99 60%,
-              #596A99 100%);
+              var(--portfolio-text-secondary) 0%,
+              var(--portfolio-text-secondary) 40%,
+              var(--portfolio-text-primary) 50%,
+              var(--portfolio-text-secondary) 60%,
+              var(--portfolio-text-secondary) 100%);
           background-size: 200% 100%;
           background-position: 0% 50%;
           -webkit-background-clip: text;
@@ -797,7 +775,7 @@ function Contact() {
 
           .contact-title-accent {
             animation: none !important;
-            -webkit-text-fill-color: #596A99;
+            -webkit-text-fill-color: var(--portfolio-text-secondary);
             background: none;
           }
         }
