@@ -107,7 +107,7 @@ function Navbar() {
           NAV — always transparent
       =========================================== */}
 
-      <nav className="mx-auto flex max-w-7xl items-center justify-between bg-transparent px-5 py-3 sm:px-8 sm:py-3.5 lg:px-10">
+      <nav className="mx-auto flex max-w-7xl items-center justify-between bg-transparent px-5 py-5 sm:px-8 lg:px-10">
         {/* =====================================
             LOGO — glow + scale on hover
         ===================================== */}
@@ -143,15 +143,15 @@ function Navbar() {
             alt="Developer Logo"
             className="
               relative
-              h-12
+              h-16
               w-auto
-              max-w-[150px]
+              max-w-[190px]
               object-contain
               transition-all
               duration-500
               ease-[cubic-bezier(0.22,1,0.36,1)]
               group-hover:scale-[1.06]
-              sm:h-14
+              sm:h-20
             "
           />
         </a>
