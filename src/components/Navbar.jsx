@@ -74,7 +74,7 @@ function Navbar() {
 
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth >= 768) setMenuOpen(false);
+      if (window.innerWidth >= 1024) setMenuOpen(false);
     };
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
@@ -109,49 +109,31 @@ function Navbar() {
 
       <nav className="mx-auto flex max-w-7xl items-center justify-between bg-transparent px-5 py-5 sm:px-8 lg:px-10">
         {/* =====================================
-            LOGO — glow + scale on hover
+            LOGO — animated entrance + scale on hover
         ===================================== */}
 
         <a
-          href="#"
+          href="#home"
           onClick={closeMenu}
-          aria-label="Developer home"
-          className="group relative flex items-center"
+          aria-label="Go to home"
+          className="navbar-logo-link flex items-center"
         >
-          <span
-            aria-hidden="true"
-            className="
-              pointer-events-none
-              absolute
-              left-1/2
-              top-1/2
-              h-12
-              w-24
-              -translate-x-1/2
-              -translate-y-1/2
-              rounded-full
-              bg-[var(--portfolio-text-secondary)]/0
-              blur-2xl
-              transition-all
-              duration-500
-              group-hover:bg-[var(--portfolio-text-secondary)]/25
-            "
-          />
-
           <img
-            src="/logo.png"
-            alt="Developer Logo"
+            src="/images/portfolio-logo.webp"
+            alt=""
+            width="768"
+            height="768"
             className="
-              relative
+              navbar-logo
               h-16
-              w-auto
-              max-w-[190px]
+              w-16
               object-contain
-              transition-all
-              duration-500
-              ease-[cubic-bezier(0.22,1,0.36,1)]
-              group-hover:scale-[1.06]
               sm:h-20
+              sm:w-20
+              md:h-[70px]
+              md:w-[70px]
+              lg:h-20
+              lg:w-20
             "
           />
         </a>
@@ -160,7 +142,7 @@ function Navbar() {
             DESKTOP NAV — pill + underline
         ===================================== */}
 
-        <div className="hidden items-center md:flex">
+        <div className="hidden items-center lg:flex">
           <div className="flex items-center gap-1 lg:gap-2">
             {navLinks.map((link, index) => {
               const isActive = activeSection === link.href;
@@ -257,7 +239,7 @@ function Navbar() {
             DESKTOP RIGHT
         ===================================== */}
 
-        <div className="hidden items-center gap-1.5 md:flex">
+        <div className="hidden items-center gap-1.5 lg:flex">
           <SocialIcon
             href={socialLinks.github}
             label="GitHub"
@@ -386,7 +368,7 @@ function Navbar() {
             transition-all
             duration-300
             hover:bg-[var(--portfolio-accent-hover)]/10
-            md:hidden
+            lg:hidden
           "
         >
           <span
@@ -485,7 +467,7 @@ function Navbar() {
           transition-all
           duration-500
           ease-[cubic-bezier(0.22,1,0.36,1)]
-          md:hidden
+          lg:hidden
           ${
             menuOpen
               ? "max-h-[700px] translate-y-0 opacity-100"
