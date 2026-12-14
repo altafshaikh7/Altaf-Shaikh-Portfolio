@@ -5,6 +5,29 @@
   --motion-parallax-y: 0px;
 }
 
+.navbar-logo {
+  animation: navbar-logo-entrance var(--motion-duration-reveal)
+    var(--motion-ease-signature);
+  transition: scale 350ms var(--motion-ease-signature);
+}
+
+.navbar-logo-link:hover .navbar-logo,
+.navbar-logo-link:focus-visible .navbar-logo {
+  scale: 1.05;
+}
+
+@keyframes navbar-logo-entrance {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
 html {
   scroll-behavior: auto;
 }
@@ -40,6 +63,18 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .navbar-logo {
+    animation: none;
+    opacity: 1;
+    scale: 1;
+    transition: none;
+  }
+
+  .navbar-logo-link:hover .navbar-logo,
+  .navbar-logo-link:focus-visible .navbar-logo {
+    scale: 1;
+  }
+
   .motion-illuminate.motion-illuminate {
     animation: none;
     background: none;
