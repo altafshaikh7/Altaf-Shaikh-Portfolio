@@ -90,7 +90,9 @@ function Navbar() {
         right-0
         top-0
         z-50
-        bg-transparent
+        bg-[var(--portfolio-background)]/75
+        shadow-[0_8px_24px_rgba(23,60,55, 0.06)]
+        backdrop-blur-xl
         transition-[opacity,transform,filter]
         duration-700
         ease-[cubic-bezier(0.22,1,0.36,1)]
@@ -105,7 +107,7 @@ function Navbar() {
           NAV — always transparent
       =========================================== */}
 
-      <nav className="mx-auto flex max-w-7xl items-center justify-between bg-transparent px-5 py-5 sm:px-8 lg:px-10">
+      <nav className="mx-auto flex max-w-7xl items-center justify-between bg-transparent px-5 py-3 sm:px-8 sm:py-3.5 lg:px-10">
         {/* =====================================
             LOGO — glow + scale on hover
         ===================================== */}
@@ -128,11 +130,11 @@ function Navbar() {
               -translate-x-1/2
               -translate-y-1/2
               rounded-full
-              bg-[#596A99]/0
+              bg-[var(--portfolio-text-secondary)]/0
               blur-2xl
               transition-all
               duration-500
-              group-hover:bg-[#596A99]/25
+              group-hover:bg-[var(--portfolio-text-secondary)]/25
             "
           />
 
@@ -141,15 +143,15 @@ function Navbar() {
             alt="Developer Logo"
             className="
               relative
-              h-16
+              h-12
               w-auto
-              max-w-[190px]
+              max-w-[150px]
               object-contain
               transition-all
               duration-500
               ease-[cubic-bezier(0.22,1,0.36,1)]
               group-hover:scale-[1.06]
-              sm:h-20
+              sm:h-14
             "
           />
         </a>
@@ -180,7 +182,7 @@ function Navbar() {
                     px-3
                     py-2
                     text-[13px]
-                    font-semibold
+                    font-medium
                     tracking-wide
                     transition-all
                     duration-700
@@ -189,8 +191,8 @@ function Navbar() {
                     lg:text-sm
                     ${
                       isActive
-                        ? "text-[#3A4A78]"
-                        : "text-[#3A4A78]/70 hover:text-[#3A4A78]"
+                        ? "text-[var(--portfolio-text-primary)]"
+                        : "text-[var(--portfolio-text-primary)]/70 hover:text-[var(--portfolio-text-primary)]"
                     }
                   `}
                 >
@@ -201,11 +203,11 @@ function Navbar() {
                       absolute
                       inset-0
                       rounded-full
-                      bg-[#3A4A78]/0
+                      bg-[var(--portfolio-accent)]/0
                       transition-all
                       duration-500
                       ease-[cubic-bezier(0.22,1,0.36,1)]
-                      group-hover:bg-[#3A4A78]/[0.08]
+                      group-hover:bg-[var(--portfolio-accent-hover)]/[0.08]
                     "
                   />
 
@@ -221,7 +223,7 @@ function Navbar() {
                         w-1
                         -translate-x-1/2
                         rounded-full
-                        bg-[#3A4A78]
+                        bg-[var(--portfolio-accent)]
                       "
                     />
                   )}
@@ -238,7 +240,7 @@ function Navbar() {
                       h-[1.5px]
                       -translate-x-1/2
                       rounded-full
-                      bg-[#3A4A78]
+                      bg-[var(--portfolio-accent)]
                       transition-all
                       duration-500
                       ease-[cubic-bezier(0.22,1,0.36,1)]
@@ -304,19 +306,19 @@ function Navbar() {
               gap-2
               overflow-hidden
               rounded-full
-              bg-[#3A4A78]
+              bg-[var(--portfolio-accent)]
               px-6
               py-3
               text-sm
               font-semibold
-              text-[#F0E4B8]
-              shadow-[0_8px_25px_-10px_rgba(58,74,120,0.7)]
+              text-[var(--portfolio-background)]
+              shadow-[0_8px_25px_-10px_rgba(23,60,55, 0.7)]
               transition-all
               duration-500
               ease-[cubic-bezier(0.22,1,0.36,1)]
               hover:-translate-y-0.5
-              hover:bg-[#2F3D68]
-              hover:shadow-[0_15px_35px_-10px_rgba(58,74,120,0.8)]
+              hover:bg-[var(--portfolio-accent-hover)]
+              hover:shadow-[0_15px_35px_-10px_rgba(23,60,55, 0.8)]
             "
           >
             <span
@@ -380,10 +382,10 @@ function Navbar() {
             items-center
             justify-center
             rounded-full
-            text-[#3A4A78]
+            text-[var(--portfolio-text-primary)]
             transition-all
             duration-300
-            hover:bg-[#3A4A78]/10
+            hover:bg-[var(--portfolio-accent-hover)]/10
             md:hidden
           "
         >
@@ -395,10 +397,10 @@ function Navbar() {
               inset-0
               rounded-full
               border
-              border-[#3A4A78]/0
+              border-[var(--portfolio-text-primary)]/0
               transition-all
               duration-500
-              group-hover:border-[#3A4A78]/20
+              group-hover:border-[var(--portfolio-text-primary)]/20
               group-hover:scale-110
             "
           />
@@ -476,9 +478,9 @@ function Navbar() {
           overflow-hidden
           rounded-3xl
           border
-          border-[#D9CC9C]/50
-          bg-[#F0E4B8]/85
-          shadow-[0_20px_60px_-15px_rgba(58,74,120,0.25)]
+          border-[var(--portfolio-border)]/50
+          bg-[var(--portfolio-background)]/85
+          shadow-[0_20px_60px_-15px_rgba(23,60,55, 0.25)]
           backdrop-blur-2xl
           transition-all
           duration-500
@@ -509,16 +511,16 @@ function Navbar() {
                   justify-between
                   py-4
                   text-sm
-                  font-semibold
-                  text-[#3A4A78]/80
+                  font-medium
+                  text-[var(--portfolio-text-primary)]/80
                   transition-all
                   duration-500
                   ease-[cubic-bezier(0.22,1,0.36,1)]
                   hover:translate-x-1
-                  hover:text-[#3A4A78]
+                  hover:text-[var(--portfolio-text-primary)]
                   ${
                     index !== navLinks.length - 1
-                      ? "border-b border-[#3A4A78]/10"
+                      ? "border-b border-[var(--portfolio-text-primary)]/10"
                       : ""
                   }
                 `}
@@ -564,19 +566,19 @@ function Navbar() {
               block
               overflow-hidden
               rounded-full
-              bg-[#3A4A78]
+              bg-[var(--portfolio-accent)]
               px-5
               py-3
               text-center
               text-sm
               font-semibold
-              text-[#F0E4B8]
-              shadow-[0_10px_25px_-10px_rgba(58,74,120,0.7)]
+              text-[var(--portfolio-background)]
+              shadow-[0_10px_25px_-10px_rgba(23,60,55, 0.7)]
               transition-all
               duration-500
               ease-[cubic-bezier(0.22,1,0.36,1)]
               hover:scale-[1.02]
-              hover:bg-[#2F3D68]
+              hover:bg-[var(--portfolio-accent-hover)]
             "
           >
             <span
@@ -598,7 +600,7 @@ function Navbar() {
             <span className="relative">View Resume</span>
           </a>
 
-          <div className="mt-6 flex items-center gap-3 border-t border-[#3A4A78]/10 pt-5">
+          <div className="mt-6 flex items-center gap-3 border-t border-[var(--portfolio-text-primary)]/10 pt-5">
             <SocialIcon
               href={socialLinks.github}
               label="GitHub"
@@ -664,8 +666,8 @@ function SocialIcon({ href, label, icon, outline = false, mobile = false }) {
         hover:-translate-y-1
         ${
           mobile
-            ? "h-10 w-10 bg-[#3A4A78]/10 text-[#3A4A78] hover:bg-[#3A4A78] hover:text-[#F0E4B8] hover:shadow-[0_10px_25px_-8px_rgba(58,74,120,0.6)]"
-            : "h-9 w-9 text-[#3A4A78]/80 hover:bg-[#3A4A78] hover:text-[#F0E4B8] hover:shadow-[0_10px_25px_-8px_rgba(58,74,120,0.6)]"
+            ? "h-10 w-10 bg-[var(--portfolio-accent)]/10 text-[var(--portfolio-text-primary)] hover:bg-[var(--portfolio-accent-hover)] hover:text-[var(--portfolio-background)] hover:shadow-[0_10px_25px_-8px_rgba(23,60,55, 0.6)]"
+            : "h-9 w-9 text-[var(--portfolio-text-primary)]/80 hover:bg-[var(--portfolio-accent-hover)] hover:text-[var(--portfolio-background)] hover:shadow-[0_10px_25px_-8px_rgba(23,60,55, 0.6)]"
         }
       `}
     >
@@ -676,10 +678,10 @@ function SocialIcon({ href, label, icon, outline = false, mobile = false }) {
           absolute
           inset-0
           rounded-full
-          bg-[#3A4A78]/0
+          bg-[var(--portfolio-accent)]/0
           transition-all
           duration-500
-          group-hover:bg-[#3A4A78]
+          group-hover:bg-[var(--portfolio-accent-hover)]
         "
       />
 
