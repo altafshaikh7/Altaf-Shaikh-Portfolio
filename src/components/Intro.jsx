@@ -97,7 +97,7 @@ function Intro({ onComplete }) {
               duration: 1.2,
               ease: [0.76, 0, 0.24, 1],
             }}
-            className="pointer-events-none absolute left-0 top-0 h-[2px] w-full origin-left bg-gradient-to-r from-transparent via-[#F0E4B8] to-transparent opacity-70"
+            className="pointer-events-none absolute left-0 top-0 h-[2px] w-full origin-left bg-gradient-to-r from-transparent via-[var(--portfolio-status)] to-transparent opacity-70"
           />
 
           {/* =================================================
@@ -117,7 +117,7 @@ function Intro({ onComplete }) {
               duration: 0.5,
             }}
             onClick={toggleSound}
-            className="absolute bottom-7 right-7 z-20 flex items-center gap-3 rounded-full border border-white/20 bg-black/35 px-4 py-2.5 text-white backdrop-blur-xl transition-all duration-300 hover:border-[#F0E4B8]/60 hover:bg-black/55"
+            className="absolute bottom-7 right-7 z-20 flex items-center gap-3 rounded-full border border-white/20 bg-black/35 px-4 py-2.5 text-white backdrop-blur-xl transition-all duration-300 hover:border-[var(--portfolio-status)]/60 hover:bg-black/55"
             aria-label={soundOn ? "Mute sound" : "Turn sound on"}
           >
             {/* Text */}
@@ -176,7 +176,7 @@ function Intro({ onComplete }) {
                 duration: 8,
                 ease: "linear",
               }}
-              className="h-full bg-[#F0E4B8]"
+              className="h-full bg-[var(--portfolio-status)]"
             />
           </div>
         </motion.div>
@@ -221,7 +221,7 @@ function Intro({ onComplete }) {
             className="absolute h-[300px] w-[300px] rounded-full blur-[110px]"
             style={{
               background:
-                "radial-gradient(circle, #F0E4B8 0%, #3A4A78 40%, transparent 72%)",
+                "radial-gradient(circle, var(--portfolio-status) 0%, var(--portfolio-text-secondary) 40%, transparent 72%)",
             }}
           />
 
@@ -255,7 +255,7 @@ function Intro({ onComplete }) {
                   ease: "linear",
                 },
               }}
-              className="absolute h-20 w-20 rounded-full border border-transparent border-t-[#F0E4B8] border-r-[#3A4A78]"
+              className="absolute h-20 w-20 rounded-full border border-transparent border-t-[var(--portfolio-status)] border-r-[var(--portfolio-text-secondary)]"
             />
 
             {/* SECOND ROTATING RING */}
@@ -285,7 +285,7 @@ function Intro({ onComplete }) {
                   ease: "linear",
                 },
               }}
-              className="h-12 w-12 rounded-full border border-white/10 border-b-[#F0E4B8]"
+              className="h-12 w-12 rounded-full border border-white/10 border-b-[var(--portfolio-status)]"
             />
 
             {/* CENTER GLOW / DOT */}
@@ -302,7 +302,7 @@ function Intro({ onComplete }) {
                 duration: 0.75,
                 ease: "easeOut",
               }}
-              className="absolute h-3 w-3 rounded-full bg-[#F0E4B8] shadow-[0_0_25px_rgba(240,228,184,0.9)]"
+              className="absolute h-3 w-3 rounded-full bg-[var(--portfolio-status)] shadow-[0_0_25px_rgba(62,140,112, 0.9)]"
             />
 
             {/* ENTERING TEXT */}
@@ -344,7 +344,7 @@ function Intro({ onComplete }) {
                   duration: 1.2,
                   ease: [0.65, 0, 0.35, 1],
                 }}
-                className="h-full w-full bg-gradient-to-r from-transparent via-[#F0E4B8] to-[#3A4A78]"
+                className="h-full w-full bg-gradient-to-r from-transparent via-[var(--portfolio-status)] to-[var(--portfolio-text-secondary)]"
               />
             </div>
           </div>
@@ -366,7 +366,7 @@ function Intro({ onComplete }) {
               duration: 1.2,
               ease: [0.65, 0, 0.35, 1],
             }}
-            className="absolute left-0 top-0 h-[1px] w-full origin-left bg-gradient-to-r from-transparent via-[#F0E4B8] to-transparent"
+            className="absolute left-0 top-0 h-[1px] w-full origin-left bg-gradient-to-r from-transparent via-[var(--portfolio-status)] to-transparent"
           />
         </motion.div>
       )}
