@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useScrollReveal } from "../hooks/useScrollReveal";
 
 const hackathons = [
   {
@@ -104,28 +105,7 @@ function Hackathons() {
   ===================================================== */
 
   const sectionRef = useRef(null);
-  const [revealed, setRevealed] = useState(false);
-
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setRevealed(true);
-            observer.disconnect();
-          }
-        });
-      },
-      { threshold: 0.12 }
-    );
-
-    observer.observe(el);
-
-    return () => observer.disconnect();
-  }, []);
+  const revealed = useScrollReveal(sectionRef);
 
   const itemsPerPage = 3;
 
@@ -217,7 +197,7 @@ function Hackathons() {
       <section
         id="hackathons"
         ref={sectionRef}
-        className={`hackathons-section w-full overflow-hidden bg-[#F0E4B8] px-4 py-20 sm:px-6 sm:py-24 lg:px-10 lg:py-32 ${
+        className={`hackathons-section w-full overflow-hidden bg-[var(--portfolio-background)] px-4 py-20 sm:px-6 sm:py-24 lg:px-10 lg:py-32 ${
           revealed ? "is-revealed" : ""
         }`}
       >
@@ -229,7 +209,7 @@ function Hackathons() {
 
           <div className="hackathons-header mb-10 sm:mb-14">
 
-            <p className="hackathons-label mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-[#596A99] sm:text-sm">
+            <p className="hackathons-label mb-4 text-xs font-medium uppercase tracking-[0.25em] text-[var(--portfolio-text-secondary)] sm:text-sm">
               <span
                 className="hackathons-label-line"
                 aria-hidden="true"
@@ -237,7 +217,7 @@ function Hackathons() {
               Hackathons
             </p>
 
-            <h2 className="hackathons-title max-w-3xl text-4xl font-black leading-[0.95] tracking-[-0.04em] text-[#3A4A78] sm:text-5xl lg:text-6xl">
+            <h2 className="hackathons-title max-w-3xl text-4xl font-bold leading-[0.95] tracking-[-0.04em] text-[var(--portfolio-text-primary)] sm:text-5xl lg:text-6xl">
               <span className="hackathons-title-mask">
                 <span className="hackathons-title-line">
                   Competing,
@@ -298,13 +278,13 @@ function Hackathons() {
                           overflow-hidden
                           rounded-[22px]
                           border
-                          border-[#D9CC9C]
-                          bg-[#F5EBCB]
-                          shadow-[0_18px_50px_rgba(58,74,120,0.08)]
+                          border-[var(--portfolio-border)]
+                          bg-[var(--portfolio-background-secondary)]
+                          shadow-[0_18px_50px_rgba(23,60,55, 0.08)]
                           transition-all
                           duration-500
                           group-hover:-translate-y-2
-                          group-hover:shadow-[0_25px_60px_rgba(58,74,120,0.16)]
+                          group-hover:shadow-[0_25px_60px_rgba(23,60,55, 0.16)]
                           sm:rounded-[26px]
                         "
                       >
@@ -321,7 +301,7 @@ function Hackathons() {
                             w-full
                             shrink-0
                             overflow-hidden
-                            bg-[#D9CC9C]
+                            bg-[var(--portfolio-border)]
                             sm:h-[280px]
                             sm:min-h-[280px]
                           "
@@ -340,15 +320,15 @@ function Hackathons() {
                             "
                           />
 
-                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#26365F]/80 via-transparent to-transparent opacity-70" />
+                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--portfolio-accent)]/80 via-transparent to-transparent opacity-70" />
 
                           <div className="absolute left-3 top-3 sm:left-5 sm:top-5">
-                            <span className="inline-flex max-w-[calc(100vw-70px)] rounded-full bg-white/90 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.1em] text-[#3A4A78] shadow-lg backdrop-blur-sm sm:px-4 sm:py-2 sm:text-xs">
+                            <span className="inline-flex max-w-[calc(100vw-70px)] rounded-full bg-white/90 px-3 py-1.5 text-[9px] font-medium uppercase tracking-[0.1em] text-[var(--portfolio-text-primary)] shadow-lg backdrop-blur-sm sm:px-4 sm:py-2 sm:text-xs">
                               {hackathon.achievement}
                             </span>
                           </div>
 
-                          <div className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#3A4A78] shadow-lg transition-all duration-300 sm:bottom-5 sm:right-5 sm:h-10 sm:w-10 sm:opacity-0 sm:group-hover:opacity-100">
+                          <div className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[var(--portfolio-text-primary)] shadow-lg transition-all duration-300 sm:bottom-5 sm:right-5 sm:h-10 sm:w-10 sm:opacity-0 sm:group-hover:opacity-100">
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               viewBox="0 0 24 24"
@@ -372,19 +352,19 @@ function Hackathons() {
 
                         <div className="flex flex-1 flex-col p-4 sm:p-6">
 
-                          <p className="mb-2 shrink-0 text-[9px] font-bold uppercase tracking-[0.16em] text-[#596A99] sm:text-xs">
+                          <p className="mb-2 shrink-0 text-[9px] font-medium uppercase tracking-[0.16em] text-[var(--portfolio-text-secondary)] sm:text-xs">
                             {hackathon.achievement}
                           </p>
 
-                          <h3 className="shrink-0 text-lg font-bold leading-tight text-[#3A4A78] sm:text-xl lg:text-2xl">
+                          <h3 className="shrink-0 text-lg font-semibold leading-tight text-[var(--portfolio-text-primary)] sm:text-xl lg:text-2xl">
                             {hackathon.title}
                           </h3>
 
-                          <p className="mt-3 line-clamp-3 text-xs leading-5 text-[#596A99] sm:mt-4 sm:text-sm sm:leading-6">
+                          <p className="mt-3 line-clamp-3 text-xs leading-5 text-[var(--portfolio-text-secondary)] sm:mt-4 sm:text-sm sm:leading-6">
                             {hackathon.description}
                           </p>
 
-                          <div className="mt-auto flex items-center gap-2 pt-5 text-xs font-bold text-[#3A4A78] sm:pt-6 sm:text-sm">
+                          <div className="mt-auto flex items-center gap-2 pt-5 text-xs font-semibold text-[var(--portfolio-text-primary)] sm:pt-6 sm:text-sm">
                             View Details
 
                             <span className="transition-transform duration-300 group-hover:translate-x-1">
@@ -411,7 +391,7 @@ function Hackathons() {
                   onClick={previousPage}
                   disabled={page === 0}
                   aria-label="Previous hackathons"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#3A4A78]/20 bg-[#F5EBCB] text-[#3A4A78] transition-all duration-300 hover:-translate-x-1 hover:border-[#3A4A78] hover:bg-[#3A4A78] hover:text-white disabled:pointer-events-none disabled:opacity-30 sm:h-12 sm:w-12"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--portfolio-text-primary)]/20 bg-[var(--portfolio-background-secondary)] text-[var(--portfolio-text-primary)] transition-all duration-300 hover:-translate-x-1 hover:border-[var(--portfolio-text-primary)] hover:bg-[var(--portfolio-accent-hover)] hover:text-white disabled:pointer-events-none disabled:opacity-30 sm:h-12 sm:w-12"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -429,7 +409,7 @@ function Hackathons() {
                   </svg>
                 </button>
 
-                <div className="text-xs font-semibold text-[#596A99] sm:text-sm">
+                <div className="text-xs font-semibold text-[var(--portfolio-text-secondary)] sm:text-sm">
                   {page + 1} / {totalPages}
                 </div>
 
@@ -440,7 +420,7 @@ function Hackathons() {
                     page === totalPages - 1
                   }
                   aria-label="Next hackathons"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#3A4A78]/20 bg-[#F5EBCB] text-[#3A4A78] transition-all duration-300 hover:translate-x-1 hover:border-[#3A4A78] hover:bg-[#3A4A78] hover:text-white disabled:pointer-events-none disabled:opacity-30 sm:h-12 sm:w-12"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--portfolio-text-primary)]/20 bg-[var(--portfolio-background-secondary)] text-[var(--portfolio-text-primary)] transition-all duration-300 hover:translate-x-1 hover:border-[var(--portfolio-text-primary)] hover:bg-[var(--portfolio-accent-hover)] hover:text-white disabled:pointer-events-none disabled:opacity-30 sm:h-12 sm:w-12"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -470,7 +450,8 @@ function Hackathons() {
       <AnimatePresence>
         {selectedHackathon && (
           <motion.div
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-[#26365F]/75 p-2 backdrop-blur-md sm:p-4"
+            data-lenis-prevent
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--portfolio-accent)]/75 p-2 backdrop-blur-md sm:p-4"
             initial={{
               opacity: 0,
             }}
@@ -529,7 +510,7 @@ function Hackathons() {
                 flex-col
                 overflow-hidden
                 rounded-[18px]
-                bg-[#F0E4B8]
+                bg-[var(--portfolio-background)]
                 shadow-2xl
                 sm:max-h-[88vh]
                 sm:rounded-[22px]
@@ -556,12 +537,12 @@ function Hackathons() {
                   justify-center
                   rounded-full
                   bg-white/95
-                  text-[#3A4A78]
+                  text-[var(--portfolio-text-primary)]
                   shadow-md
                   transition-all
                   duration-300
                   hover:rotate-90
-                  hover:bg-[#3A4A78]
+                  hover:bg-[var(--portfolio-accent-hover)]
                   hover:text-white
                   sm:right-3.5
                   sm:top-3.5
@@ -626,12 +607,12 @@ function Hackathons() {
 
                 {/* Gradient */}
 
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#26365F]/65 via-transparent to-transparent" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--portfolio-accent)]/65 via-transparent to-transparent" />
 
                 {/* Achievement */}
 
                 <div className="absolute bottom-2.5 left-3">
-                  <span className="inline-flex max-w-[calc(100vw-70px)] rounded-full bg-white/95 px-2.5 py-1 text-[8px] font-bold uppercase tracking-[0.1em] text-[#3A4A78] shadow sm:px-3">
+                  <span className="inline-flex max-w-[calc(100vw-70px)] rounded-full bg-white/95 px-2.5 py-1 text-[8px] font-medium uppercase tracking-[0.1em] text-[var(--portfolio-text-primary)] shadow sm:px-3">
                     {selectedHackathon.achievement}
                   </span>
                 </div>
@@ -643,21 +624,21 @@ function Hackathons() {
 
               <div className="w-full shrink-0 px-4 py-3 sm:px-5 sm:py-3.5">
 
-                <p className="text-[8px] font-bold uppercase tracking-[0.18em] text-[#596A99]">
+                <p className="text-[8px] font-medium uppercase tracking-[0.18em] text-[var(--portfolio-text-secondary)]">
                   Hackathon Experience
                 </p>
 
-                <h2 className="mt-1 break-words text-lg font-black leading-tight tracking-[-0.02em] text-[#3A4A78] sm:text-xl">
+                <h2 className="mt-1 break-words text-lg font-semibold leading-tight tracking-[-0.02em] text-[var(--portfolio-text-primary)] sm:text-xl">
                   {selectedHackathon.title}
                 </h2>
 
-                <div className="mt-1.5 h-px w-9 bg-[#596A99]/40" />
+                <div className="mt-1.5 h-px w-9 bg-[var(--portfolio-text-secondary)]/40" />
 
-                <p className="mt-2 text-[10px] leading-[1.4] text-[#596A99] sm:text-[11px] sm:leading-[1.45]">
+                <p className="mt-2 text-[10px] leading-[1.4] text-[var(--portfolio-text-secondary)] sm:text-[11px] sm:leading-[1.45]">
                   {selectedHackathon.description}
                 </p>
 
-                <p className="mt-1.5 text-[10px] leading-[1.4] text-[#596A99] sm:text-[11px] sm:leading-[1.45]">
+                <p className="mt-1.5 text-[10px] leading-[1.4] text-[var(--portfolio-text-secondary)] sm:text-[11px] sm:leading-[1.45]">
                   {selectedHackathon.details}
                 </p>
 
@@ -667,7 +648,7 @@ function Hackathons() {
                   className="
                     mt-2.5
                     rounded-full
-                    bg-[#3A4A78]
+                    bg-[var(--portfolio-accent)]
                     px-4
                     py-1.5
                     text-[9px]
@@ -675,7 +656,7 @@ function Hackathons() {
                     text-white
                     transition-all
                     duration-300
-                    hover:bg-[#2F3D68]
+                    hover:bg-[var(--portfolio-accent-hover)]
                     sm:px-4
                     sm:py-1.5
                     sm:text-[10px]
@@ -727,7 +708,7 @@ function Hackathons() {
           display: inline-block;
           width: 32px;
           height: 1px;
-          background: rgba(89, 106, 153, 0.6);
+          background: rgba(83,98,92, 0.6);
 
           transform-origin: left center;
           scale: 0 1;
@@ -773,16 +754,16 @@ function Hackathons() {
         }
 
         .hackathons-title-accent {
-          color: #596A99;
+          color: var(--portfolio-text-secondary);
 
           background-image:
             linear-gradient(
               100deg,
-              #596A99 0%,
-              #596A99 40%,
-              #3A4A78 50%,
-              #596A99 60%,
-              #596A99 100%
+              var(--portfolio-text-secondary) 0%,
+              var(--portfolio-text-secondary) 40%,
+              var(--portfolio-text-primary) 50%,
+              var(--portfolio-text-secondary) 60%,
+              var(--portfolio-text-secondary) 100%
             );
 
           background-size: 200% 100%;
@@ -893,7 +874,7 @@ function Hackathons() {
 
           .hackathons-title-accent {
             animation: none !important;
-            -webkit-text-fill-color: #596A99;
+            -webkit-text-fill-color: var(--portfolio-text-secondary);
             background: none;
           }
         }
