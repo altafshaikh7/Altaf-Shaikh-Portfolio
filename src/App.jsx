@@ -7,24 +7,27 @@ import Hackathons from "./components/Hackathons";
 import Certificates from "./components/Certificates";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
+import { MotionProvider } from "./components/MotionSystem";
 
 function App() {
   return (
-    <div className="min-h-screen w-full bg-[#F0E4B8]">
-      <Navbar />
+    <MotionProvider>
+      <div className="min-h-screen w-full bg-[var(--portfolio-background)]">
+        <Navbar />
 
-      <main className="w-full">
-        <Hero />
-        <About />
-        <Skills />
-        <Projects />
-        <Hackathons />
-        <Certificates />
-        <Contact />
-      </main>
+        <main className="w-full">
+          <Hero />
+          <About />
+          <Skills />
+          <Projects />
+          <Hackathons />
+          <Certificates />
+          <Contact />
+        </main>
 
-      <Footer />
-    </div>
+        <Footer />
+      </div>
+    </MotionProvider>
   );
 }
 
