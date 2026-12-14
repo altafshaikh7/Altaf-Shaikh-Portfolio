@@ -78,45 +78,16 @@ const Footer = () => {
           <div className="footer-brand max-w-md">
             <a
               href="#home"
-              className="group inline-flex items-center"
+              className="inline-flex items-center"
               aria-label="Back to top"
             >
-              <span
-                className="
-                  relative
-                  text-2xl
-                  font-bold
-                  tracking-[-0.08em]
-                  text-[var(--portfolio-text-primary)]
-                  transition-colors
-                  duration-500
-                  group-hover:text-[var(--portfolio-text-secondary)]
-                  sm:text-3xl
-                "
-              >
-                &lt;DEV
-                <span className="text-[var(--portfolio-text-secondary)] transition-colors duration-500 group-hover:text-[var(--portfolio-text-primary)]">
-                  /&gt;
-                </span>
-
-                {/* underline sweep */}
-                <span
-                  aria-hidden="true"
-                  className="
-                    absolute
-                    -bottom-1
-                    left-0
-                    h-[2px]
-                    w-0
-                    rounded-full
-                    bg-[var(--portfolio-accent)]
-                    transition-all
-                    duration-500
-                    ease-[cubic-bezier(0.22,1,0.36,1)]
-                    group-hover:w-full
-                  "
-                />
-              </span>
+              <img
+                src="/images/portfolio-logo.webp"
+                alt=""
+                width="768"
+                height="768"
+                className="h-10 w-10 object-contain"
+              />
             </a>
 
             <p className="mt-5 max-w-sm text-sm leading-7 text-[var(--portfolio-text-secondary)] sm:text-[15px]">
