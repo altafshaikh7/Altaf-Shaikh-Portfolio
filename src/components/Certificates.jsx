@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { useScrollReveal } from "../hooks/useScrollReveal";
 
 /* =========================================================
    DATA (same)
 ========================================================= */
 
 const certificates = [
+  { id: 12, title: "Google Student Ambassador", category: "Google", image: "/certificates/google-student-ambassador.jpeg" },
   { id: 1, title: "Google DevFest Goa 2025", issuer: "Google Developer Groups, Goa", year: "2025", category: "Google", image: "/certificates/google-devfest-goa.jpg", credential: "#" },
   { id: 2, title: "Data Visualization with Python", issuer: "Cognitive Class • IBM Developer Skills Network", year: "2025", category: "Data", image: "/certificates/data-visualization-python.png", credential: "https://courses.cognitiveclass.ai/certificates/0bc1ca42183442f0a49d7eb7124a7cd8" },
   { id: 3, title: "Data Analytics and Visualization Job Simulation", issuer: "Accenture • Forage", year: "2025", category: "Data", image: "/certificates/accenture-data-analytics.jpg", credential: "#" },
@@ -29,25 +31,9 @@ function Certificates() {
   const [activeFilter, setActiveFilter] = useState("ALL");
   const [activeIndex, setActiveIndex] = useState(0);
   const [selectedCertificate, setSelectedCertificate] = useState(null);
-  const [revealed, setRevealed] = useState(false);
-
   const sectionRef = useRef(null);
   const vaultRef = useRef(null);
-
-  /* =====================================================
-     SCROLL REVEAL
-  ===================================================== */
-
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && (setRevealed(true), obs.disconnect())),
-      { threshold: 0.12 }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
+  const revealed = useScrollReveal(sectionRef);
 
   const visible =
     activeFilter === "ALL"
@@ -160,7 +146,7 @@ function Certificates() {
     <section
       id="certificates"
       ref={sectionRef}
-      className={`certificates-section relative w-full overflow-hidden bg-[#F0E4B8] px-4 py-20 sm:px-6 sm:py-24 lg:px-10 lg:py-28 ${
+      className={`certificates-section relative w-full overflow-hidden bg-[var(--portfolio-background)] px-4 py-20 sm:px-6 sm:py-24 lg:px-10 lg:py-28 ${
         revealed ? "is-revealed" : ""
       }`}
     >
@@ -169,20 +155,20 @@ function Certificates() {
       =================================================== */}
 
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute left-[-160px] top-[15%] h-[300px] w-[300px] rounded-full bg-[#3A4A78]/[0.06] blur-[110px]" />
-        <div className="absolute bottom-[-120px] right-[-140px] h-[320px] w-[320px] rounded-full bg-[#596A99]/[0.07] blur-[120px]" />
+        <div className="absolute left-[-160px] top-[15%] h-[300px] w-[300px] rounded-full bg-[var(--portfolio-accent)]/[0.06] blur-[110px]" />
+        <div className="absolute bottom-[-120px] right-[-140px] h-[320px] w-[320px] rounded-full bg-[var(--portfolio-text-secondary)]/[0.07] blur-[120px]" />
       </div>
 
       <div className="relative z-10 mx-auto max-w-7xl">
 
         {/* HEADER */}
         <div className="certificates-header mb-10 max-w-3xl sm:mb-14">
-          <p className="certificates-label mb-3 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#596A99] sm:text-xs">
+          <p className="certificates-label mb-3 flex items-center gap-3 text-[10px] font-medium uppercase tracking-[0.25em] text-[var(--portfolio-text-secondary)] sm:text-xs">
             <span className="certificates-label-line" />
             Certificates
           </p>
 
-          <h2 className="certificates-title text-[34px] font-black leading-[1.02] tracking-[-0.045em] text-[#3A4A78] sm:text-5xl lg:text-6xl">
+          <h2 className="certificates-title text-[34px] font-bold leading-[1.02] tracking-[-0.045em] text-[var(--portfolio-text-primary)] sm:text-5xl lg:text-6xl">
             <span className="certificates-title-mask">
               <span className="certificates-title-line">Learning that</span>
             </span>
@@ -203,10 +189,10 @@ function Certificates() {
                 key={filter}
                 type="button"
                 onClick={() => setActiveFilter(filter)}
-                className={`rounded-full border px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.12em] transition-all duration-300 sm:px-4 sm:py-2 sm:text-[10px] ${
+                className={`rounded-full border px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[0.12em] transition-all duration-300 sm:px-4 sm:py-2 sm:text-[10px] ${
                   active
-                    ? "border-[#3A4A78] bg-[#3A4A78] text-[#F0E4B8] shadow-[0_8px_20px_-8px_rgba(58,74,120,0.6)]"
-                    : "border-[#D9CC9C] bg-transparent text-[#596A99] hover:border-[#3A4A78]/40 hover:text-[#3A4A78]"
+                    ? "border-[var(--portfolio-text-primary)] bg-[var(--portfolio-accent)] text-[var(--portfolio-background)] shadow-[0_8px_20px_-8px_rgba(23,60,55, 0.6)]"
+                    : "border-[var(--portfolio-border)] bg-transparent text-[var(--portfolio-text-secondary)] hover:border-[var(--portfolio-text-primary)]/40 hover:text-[var(--portfolio-text-primary)]"
                 }`}
               >
                 {filter}
@@ -230,41 +216,45 @@ function Certificates() {
                 className="relative"
               >
                 <div className="mb-5 flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#3A4A78]/15 bg-white/40 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.15em] text-[#3A4A78] backdrop-blur-sm sm:text-[10px]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#3A4A78]" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--portfolio-text-primary)]/15 bg-white/40 px-3 py-1.5 text-[9px] font-medium uppercase tracking-[0.15em] text-[var(--portfolio-text-primary)] backdrop-blur-sm sm:text-[10px]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--portfolio-accent)]" />
                     {activeCertificate.category}
                   </span>
-                  <span className="inline-flex items-center rounded-full border border-[#D9CC9C] bg-[#F0E4B8]/60 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.15em] text-[#596A99] sm:text-[10px]">
-                    {activeCertificate.year}
-                  </span>
+                  {activeCertificate.year && (
+                    <span className="inline-flex items-center rounded-full border border-[var(--portfolio-border)] bg-[var(--portfolio-background)]/60 px-3 py-1.5 text-[9px] font-medium uppercase tracking-[0.15em] text-[var(--portfolio-text-secondary)] sm:text-[10px]">
+                      {activeCertificate.year}
+                    </span>
+                  )}
                 </div>
 
-                <h3 className="max-w-xl text-2xl font-black leading-[1.15] tracking-[-0.02em] text-[#3A4A78] sm:text-3xl lg:text-4xl">
+                <h3 className="max-w-xl text-2xl font-semibold leading-[1.15] tracking-[-0.02em] text-[var(--portfolio-text-primary)] sm:text-3xl lg:text-4xl">
                   {activeCertificate.title}
                 </h3>
 
-                <p className="mt-4 max-w-md text-sm leading-6 text-[#596A99] sm:text-base">
-                  {activeCertificate.issuer}
-                </p>
+                {activeCertificate.issuer && (
+                  <p className="mt-4 max-w-md text-sm leading-6 text-[var(--portfolio-text-secondary)] sm:text-base">
+                    {activeCertificate.issuer}
+                  </p>
+                )}
 
-                <div className="my-6 h-px w-16 bg-[#596A99]/40" />
+                <div className="my-6 h-px w-16 bg-[var(--portfolio-text-secondary)]/40" />
 
                 <div className="flex flex-wrap items-center gap-3">
                   <button
                     type="button"
                     onClick={() => setSelectedCertificate(activeCertificate)}
-                    className="group inline-flex items-center gap-2 rounded-full bg-[#3A4A78] px-5 py-2.5 text-[11px] font-bold text-white shadow-[0_10px_25px_-10px_rgba(58,74,120,0.7)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#2F3D68] sm:px-6 sm:py-3 sm:text-xs"
+                    className="group inline-flex items-center gap-2 rounded-full bg-[var(--portfolio-accent)] px-5 py-2.5 text-[11px] font-semibold text-white shadow-[0_10px_25px_-10px_rgba(23,60,55, 0.7)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[var(--portfolio-accent-hover)] sm:px-6 sm:py-3 sm:text-xs"
                   >
                     View Certificate
                     <span className="transition-transform duration-300 group-hover:translate-x-0.5">↗</span>
                   </button>
 
-                  {activeCertificate.credential !== "#" && (
+                  {activeCertificate.credential && activeCertificate.credential !== "#" && (
                     <a
                       href={activeCertificate.credential}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full border border-[#3A4A78]/40 px-5 py-2.5 text-[11px] font-bold text-[#3A4A78] transition-all duration-300 hover:bg-[#3A4A78] hover:text-white sm:px-6 sm:py-3 sm:text-xs"
+                      className="inline-flex items-center gap-2 rounded-full border border-[var(--portfolio-text-primary)]/40 px-5 py-2.5 text-[11px] font-semibold text-[var(--portfolio-text-primary)] transition-all duration-300 hover:bg-[var(--portfolio-accent-hover)] hover:text-white sm:px-6 sm:py-3 sm:text-xs"
                     >
                       Verify Credential
                     </a>
@@ -277,7 +267,7 @@ function Certificates() {
                       type="button"
                       onClick={prev}
                       aria-label="Previous"
-                      className="flex h-10 w-10 items-center justify-center rounded-full border border-[#3A4A78]/20 text-[#3A4A78] transition-all duration-300 hover:-translate-x-0.5 hover:border-[#3A4A78] hover:bg-[#3A4A78] hover:text-white sm:h-11 sm:w-11"
+                      className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--portfolio-text-primary)]/20 text-[var(--portfolio-text-primary)] transition-all duration-300 hover:-translate-x-0.5 hover:border-[var(--portfolio-text-primary)] hover:bg-[var(--portfolio-accent-hover)] hover:text-white sm:h-11 sm:w-11"
                     >
                       <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
                         <path d="M15 18L9 12L15 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -288,7 +278,7 @@ function Certificates() {
                       type="button"
                       onClick={next}
                       aria-label="Next"
-                      className="flex h-10 w-10 items-center justify-center rounded-full bg-[#3A4A78] text-white shadow-md transition-all duration-300 hover:translate-x-0.5 hover:bg-[#2F3D68] sm:h-11 sm:w-11"
+                      className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--portfolio-accent)] text-white shadow-md transition-all duration-300 hover:translate-x-0.5 hover:bg-[var(--portfolio-accent-hover)] sm:h-11 sm:w-11"
                     >
                       <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
                         <path d="M9 18L15 12L9 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -296,8 +286,8 @@ function Certificates() {
                     </button>
                   </div>
 
-                  <div className="font-mono text-xs tracking-[0.2em] text-[#596A99] sm:text-sm">
-                    <span className="font-bold text-[#3A4A78]">
+                  <div className="text-xs tracking-[0.2em] text-[var(--portfolio-text-secondary)] sm:text-sm">
+                    <span className="font-medium text-[var(--portfolio-text-primary)]">
                       {String(activeIndex + 1).padStart(2, "0")}
                     </span>
                     <span className="opacity-50">
@@ -307,9 +297,9 @@ function Certificates() {
                   </div>
                 </div>
 
-                <div className="mt-6 h-px w-full max-w-md bg-[#3A4A78]/15">
+                <div className="mt-6 h-px w-full max-w-md bg-[var(--portfolio-accent)]/15">
                   <motion.div
-                    className="h-px bg-[#3A4A78]"
+                    className="h-px bg-[var(--portfolio-accent)]"
                     animate={{
                       width: `${((activeIndex + 1) / visible.length) * 100}%`,
                     }}
@@ -327,7 +317,7 @@ function Certificates() {
           >
             {/* Ambient glow */}
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <div className="h-[360px] w-[360px] rounded-full bg-[#596A99]/25 blur-[110px] sm:h-[460px] sm:w-[460px]" />
+              <div className="h-[360px] w-[360px] rounded-full bg-[var(--portfolio-text-secondary)]/25 blur-[110px] sm:h-[460px] sm:w-[460px]" />
             </div>
 
             {/* Perspective */}
@@ -367,10 +357,10 @@ function Certificates() {
                       }}
                     >
                       <div
-                        className={`certificate-card relative w-full overflow-hidden rounded-[12px] border bg-[#F7F0D7] transition-shadow duration-500 ${
+                        className={`certificate-card relative w-full overflow-hidden rounded-[12px] border bg-[var(--portfolio-accent-subtle)] transition-shadow duration-500 ${
                           isActive
-                            ? "border-[#3A4A78]/25 shadow-[0_40px_90px_-25px_rgba(58,74,120,0.55)]"
-                            : "border-[#D9CC9C] shadow-[0_20px_45px_-15px_rgba(58,74,120,0.35)]"
+                            ? "border-[var(--portfolio-text-primary)]/25 shadow-[0_40px_90px_-25px_rgba(23,60,55, 0.55)]"
+                            : "border-[var(--portfolio-border)] shadow-[0_20px_45px_-15px_rgba(23,60,55, 0.35)]"
                         }`}
                       >
                         <img
@@ -381,7 +371,7 @@ function Certificates() {
                         />
 
                         {/* ID badge */}
-                        <div className="absolute right-3 top-3 rounded-full border border-[#3A4A78]/10 bg-[#F0E4B8]/95 px-3 py-1 text-[9px] font-bold tracking-[0.15em] text-[#3A4A78] backdrop-blur-md sm:text-[10px]">
+                        <div className="absolute right-3 top-3 rounded-full border border-[var(--portfolio-text-primary)]/10 bg-[var(--portfolio-background)]/95 px-3 py-1 text-[9px] font-medium tracking-[0.15em] text-[var(--portfolio-text-primary)] backdrop-blur-md sm:text-[10px]">
                           {String(cert.id).padStart(2, "0")}
                         </div>
 
@@ -408,7 +398,7 @@ function Certificates() {
             </div>
 
             <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 text-center">
-              <p className="text-[8px] font-semibold uppercase tracking-[0.25em] text-[#596A99]/55 sm:text-[9px]">
+              <p className="text-[8px] font-semibold uppercase tracking-[0.25em] text-[var(--portfolio-text-secondary)]/55 sm:text-[9px]">
                 Scroll · Click · Arrow keys
               </p>
             </div>
@@ -428,7 +418,8 @@ function Certificates() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[999] flex items-center justify-center bg-[#26365F]/80 p-3 backdrop-blur-xl sm:p-5"
+            data-lenis-prevent
+            className="fixed inset-0 z-[999] flex items-center justify-center bg-[var(--portfolio-accent)]/80 p-3 backdrop-blur-xl sm:p-5"
             onClick={() => setSelectedCertificate(null)}
           >
             <motion.div
@@ -436,7 +427,7 @@ function Certificates() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.94, y: 15 }}
               transition={{ type: "spring", stiffness: 220, damping: 24 }}
-              className="relative w-fit max-w-[92vw] overflow-hidden rounded-xl border border-[#D9CC9C]/60 bg-[#F7F0D7] p-1 shadow-[0_30px_80px_rgba(0,0,0,0.35)] sm:max-w-[85vw] sm:rounded-2xl sm:p-1.5"
+              className="relative w-fit max-w-[92vw] overflow-hidden rounded-xl border border-[var(--portfolio-border)]/60 bg-[var(--portfolio-accent-subtle)] p-1 shadow-[0_30px_80px_rgba(0,0,0,0.35)] sm:max-w-[85vw] sm:rounded-2xl sm:p-1.5"
               onClick={(e) => e.stopPropagation()}
             >
               <img
@@ -448,25 +439,27 @@ function Certificates() {
               <button
                 type="button"
                 onClick={() => setSelectedCertificate(null)}
-                className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full border border-[#D9CC9C] bg-[#F0E4B8]/95 text-base font-semibold text-[#3A4A78] shadow-lg backdrop-blur-md transition-all duration-300 hover:rotate-90 hover:scale-105 sm:right-3 sm:top-3 sm:h-9 sm:w-9"
+                className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full border border-[var(--portfolio-border)] bg-[var(--portfolio-background)]/95 text-base font-semibold text-[var(--portfolio-text-primary)] shadow-lg backdrop-blur-md transition-all duration-300 hover:rotate-90 hover:scale-105 sm:right-3 sm:top-3 sm:h-9 sm:w-9"
                 aria-label="Close"
               >
                 ×
               </button>
 
-              <div className="absolute bottom-1.5 left-1.5 right-1.5 rounded-lg bg-[#26365F]/90 px-3 py-2.5 backdrop-blur-xl sm:bottom-2 sm:left-2 sm:right-2 sm:rounded-xl sm:px-5 sm:py-3">
-                <p className="text-[10px] font-bold leading-4 text-white sm:text-sm">
+              <div className="absolute bottom-1.5 left-1.5 right-1.5 rounded-lg bg-[var(--portfolio-accent)]/90 px-3 py-2.5 backdrop-blur-xl sm:bottom-2 sm:left-2 sm:right-2 sm:rounded-xl sm:px-5 sm:py-3">
+                <p className="text-[10px] font-semibold leading-4 text-white sm:text-sm">
                   {selectedCertificate.title}
                 </p>
-                <p className="mt-0.5 text-[8px] leading-3 text-white/60 sm:mt-1 sm:text-xs">
-                  {selectedCertificate.issuer} · {selectedCertificate.year}
-                </p>
-                {selectedCertificate.credential !== "#" && (
+                {(selectedCertificate.issuer || selectedCertificate.year) && (
+                  <p className="mt-0.5 text-[8px] leading-3 text-white/60 sm:mt-1 sm:text-xs">
+                    {[selectedCertificate.issuer, selectedCertificate.year].filter(Boolean).join(" · ")}
+                  </p>
+                )}
+                {selectedCertificate.credential && selectedCertificate.credential !== "#" && (
                   <a
                     href={selectedCertificate.credential}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-1.5 inline-flex items-center gap-1 text-[7px] font-bold uppercase tracking-[0.12em] text-[#F0E4B8] sm:mt-2 sm:text-[9px]"
+                    className="mt-1.5 inline-flex items-center gap-1 text-[7px] font-semibold uppercase tracking-[0.12em] text-[var(--portfolio-background)] sm:mt-2 sm:text-[9px]"
                   >
                     View Credential ↗
                   </a>
@@ -495,7 +488,7 @@ function Certificates() {
           display: inline-block;
           width: 32px;
           height: 1px;
-          background: rgba(89, 106, 153, 0.6);
+          background: rgba(83,98,92, 0.6);
           transform-origin: left center;
           scale: 0 1;
           transition: scale 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
@@ -518,8 +511,8 @@ function Certificates() {
         .is-revealed .certificates-title-line { translate: 0 0; }
 
         .certificates-title-accent {
-          color: #596A99;
-          background-image: linear-gradient(100deg, #596A99 0%, #596A99 40%, #3A4A78 50%, #596A99 60%, #596A99 100%);
+          color: var(--portfolio-text-secondary);
+          background-image: linear-gradient(100deg, var(--portfolio-text-secondary) 0%, var(--portfolio-text-secondary) 40%, var(--portfolio-text-primary) 50%, var(--portfolio-text-secondary) 60%, var(--portfolio-text-secondary) 100%);
           background-size: 200% 100%;
           background-position: 0% 50%;
           -webkit-background-clip: text;
@@ -572,7 +565,7 @@ function Certificates() {
           }
           .certificates-title-accent {
             animation: none !important;
-            -webkit-text-fill-color: #596A99;
+            -webkit-text-fill-color: var(--portfolio-text-secondary);
             background: none;
           }
         }
