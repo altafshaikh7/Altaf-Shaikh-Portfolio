@@ -1,20 +1,13 @@
 import { useEffect, useState } from "react";
 import profileImage from "../assets/profile.jpg";
+import { useMotion } from "../hooks/useMotion";
 
 function Hero() {
   const [revealed, setRevealed] = useState(false);
-
-  /* =====================================================
-     SMOOTH TYPEWRITER — "Altaf" + "Shaikh."
-  ===================================================== */
+  const { scrollTo } = useMotion();
 
   const FIRST_NAME = "Altaf";
   const LAST_NAME = "Shaikh";
-
-  const [firstCount, setFirstCount] = useState(0);
-  const [lastCount, setLastCount] = useState(0);
-  const [showDot, setShowDot] = useState(false);
-  const [typingDone, setTypingDone] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => setRevealed(true), 60);
@@ -22,92 +15,41 @@ function Hero() {
     return () => clearTimeout(timer);
   }, []);
 
-  useEffect(() => {
-    if (!revealed) return;
-
-    let firstIndex = 0;
-    let firstTimer;
-    let lastTimer;
-    let lastTimeout;
-    let dotTimeout;
-
-    firstTimer = setInterval(() => {
-      firstIndex++;
-      setFirstCount(firstIndex);
-
-      if (firstIndex >= FIRST_NAME.length) {
-        clearInterval(firstTimer);
-
-        lastTimeout = setTimeout(() => {
-          let lastIndex = 0;
-
-          lastTimer = setInterval(() => {
-            lastIndex++;
-            setLastCount(lastIndex);
-
-            if (lastIndex >= LAST_NAME.length) {
-              clearInterval(lastTimer);
-
-              dotTimeout = setTimeout(() => {
-                setShowDot(true);
-                setTypingDone(true);
-              }, 260);
-            }
-          }, 160);
-        }, 420);
-      }
-    }, 175);
-
-    return () => {
-      clearInterval(firstTimer);
-      clearInterval(lastTimer);
-      clearTimeout(lastTimeout);
-      clearTimeout(dotTimeout);
-    };
-  }, [revealed]);
-
-  /* =====================================================
-     SMOOTH SCROLL
-  ===================================================== */
-
   const scrollToAbout = () => {
     const aboutSection = document.getElementById("about");
-
-    if (aboutSection) {
-      aboutSection.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-    }
+    if (!aboutSection) return;
+    const header = document.querySelector("header");
+    const offset = header
+      ? -(header.getBoundingClientRect().height + 12)
+      : -12;
+    scrollTo(aboutSection, { offset });
   };
 
-  /* =====================================================
-     RENDER CHARS
-  ===================================================== */
+  const nameAccentColors = [
+    "#195640",
+    "#195640",
+    "#195640",
+    "#195640",
+    "#195640",
+    "#195640",
+  ];
 
-  const renderChars = (text, visibleCount) =>
+  const renderChars = (text, useAccent = false) =>
     text.split("").map((char, i) => (
       <span
         key={`${char}-${i}`}
-        className={`hero-char ${i < visibleCount ? "is-visible" : ""}`}
+        className="hero-char"
+        style={useAccent ? { color: nameAccentColors[i] } : undefined}
         aria-hidden="true"
       >
         {char}
       </span>
     ));
 
-  const cursorOnFirst =
-    firstCount > 0 && firstCount < FIRST_NAME.length;
-
-  const cursorOnLast =
-    firstCount >= FIRST_NAME.length &&
-    lastCount > 0 &&
-    lastCount < LAST_NAME.length;
-
   return (
     <section
       id="home"
-      className={`hero-section relative flex min-h-screen items-center overflow-hidden bg-[#F0E4B8] px-6 pt-28 sm:px-8 lg:px-10 ${
+      className={`hero-section relative flex min-h-screen items-center overflow-hidden bg-[var(--portfolio-background)] px-6 pt-28 sm:px-8 lg:px-10 ${
         revealed ? "is-revealed" : ""
       }`}
     >
@@ -115,17 +57,17 @@ function Hero() {
           AMBIENT BACKGROUND DECOR
       ================================================= */}
 
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="hero-glow hero-glow-left absolute -left-32 top-[20%] h-[380px] w-[380px] rounded-full bg-[#3A4A78]/[0.06] blur-[110px]" />
+      <div className="hero-parallax-layer pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="hero-glow hero-glow-left absolute -left-32 top-[20%] h-[380px] w-[380px] rounded-full bg-[var(--portfolio-accent)]/[0.06] blur-[110px]" />
 
-        <div className="hero-glow hero-glow-right absolute -right-24 top-[10%] h-[420px] w-[420px] rounded-full bg-[#596A99]/[0.09] blur-[120px]" />
+        <div className="hero-glow hero-glow-right absolute -right-24 top-[10%] h-[420px] w-[420px] rounded-full bg-[var(--portfolio-text-secondary)]/[0.09] blur-[120px]" />
 
         <div
           className="hero-grid absolute -inset-[55px] opacity-[0.035]"
           style={{
             backgroundImage: `
-              linear-gradient(#3A4A78 1px, transparent 1px),
-              linear-gradient(90deg, #3A4A78 1px, transparent 1px)
+              linear-gradient(var(--portfolio-text-primary) 1px, transparent 1px),
+              linear-gradient(90deg, var(--portfolio-text-primary) 1px, transparent 1px)
             `,
             backgroundSize: "55px 55px",
             WebkitMaskImage: `
@@ -151,7 +93,13 @@ function Hero() {
           }}
         />
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[32%] bg-gradient-to-t from-[#F0E4B8] via-[#F0E4B8]/90 to-transparent" />
+        <div className="hero-orb hero-orb-upper-left absolute -left-20 -top-28 h-[250px] w-[250px] rounded-full" />
+        <div className="hero-orb hero-orb-lower-right absolute -bottom-40 -right-36 h-[390px] w-[390px] rounded-full" />
+        <div className="hero-dot-pattern absolute right-[4%] top-[17%] h-24 w-24" />
+        <div className="hero-floating-square hero-square-one absolute right-[34%] top-[29%] h-4 w-4 rounded-md" />
+        <div className="hero-floating-square hero-square-two absolute bottom-[21%] left-[59%] h-4 w-4 rounded-md" />
+
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[32%] bg-gradient-to-t from-[var(--portfolio-background)] via-[var(--portfolio-background)]/90 to-transparent" />
       </div>
 
       {/* =================================================
@@ -164,28 +112,20 @@ function Hero() {
         ================================================= */}
 
         <div className="relative z-10">
-          <p className="hero-label mb-5 text-sm font-semibold uppercase tracking-[0.25em] text-[#596A99]">
+          <p className="hero-label mb-5 text-sm font-medium uppercase tracking-[0.25em] text-[var(--portfolio-text-secondary)]">
             <span className="hero-label-line" aria-hidden="true" />
             Hello, I'm
           </p>
 
           {/* NAME */}
 
-          <h1 className="hero-title max-w-4xl text-5xl font-black leading-[0.95] tracking-[-0.04em] text-[#3A4A78] sm:text-6xl md:text-7xl lg:text-8xl">
+          <h1 className="hero-title max-w-4xl text-5xl font-bold leading-[0.95] tracking-[-0.04em] text-[var(--portfolio-text-primary)] sm:text-6xl md:text-7xl lg:text-8xl">
             {/* First name */}
             <span className="hero-title-mask">
               <span className="hero-title-line">
                 <span className="sr-only">{FIRST_NAME}</span>
-
-                <span aria-hidden="true">
-                  {renderChars(FIRST_NAME, firstCount)}
-
-                  {cursorOnFirst && (
-                    <span
-                      className="hero-cursor"
-                      aria-hidden="true"
-                    />
-                  )}
+                <span aria-hidden="true" className="text-[#101412]">
+                  {renderChars(FIRST_NAME)}
                 </span>
               </span>
             </span>
@@ -193,40 +133,19 @@ function Hero() {
             {/* Last name */}
             <span className="hero-title-mask">
               <span className="hero-title-line">
-                <span className="sr-only">{LAST_NAME}</span>
-
-                <span aria-hidden="true">
-                  {renderChars(LAST_NAME, lastCount)}
-
-                  {cursorOnLast && (
-                    <span
-                      className="hero-cursor"
-                      aria-hidden="true"
-                    />
-                  )}
-
-                  {showDot && (
-                    <span className="hero-title-dot-pop text-[#596A99]">
-                      .
-                    </span>
-                  )}
-
-                  {typingDone && (
-                    <span
-                      className="hero-cursor hero-cursor-idle"
-                      aria-hidden="true"
-                    />
-                  )}
+                <span className="sr-only">{LAST_NAME}.</span>
+                <span aria-hidden="true" className="text-[#195640]">
+                  {renderChars(LAST_NAME, true)}.
                 </span>
               </span>
             </span>
           </h1>
 
-          <h2 className="hero-role mt-7 max-w-2xl text-xl font-semibold leading-tight text-[#26365F] sm:text-2xl md:text-3xl">
+          <h2 className="hero-role mt-7 max-w-2xl text-xl font-semibold leading-tight text-[#202923] sm:text-2xl md:text-3xl">
             AI/ML Enthusiast &amp; Full-Stack Developer
           </h2>
 
-          <p className="hero-desc mt-5 max-w-xl text-base leading-7 text-[#596A99] sm:text-lg">
+          <p className="hero-desc mt-5 max-w-xl text-base leading-7 text-[#46534C] sm:text-lg">
             I build intelligent applications and modern web experiences
             using AI/ML and full-stack technologies.
           </p>
@@ -236,7 +155,7 @@ function Hero() {
           <div className="hero-buttons mt-8 flex flex-col gap-3 sm:flex-row">
             <a
               href="#projects"
-              className="hero-btn group relative overflow-hidden rounded-full bg-[#3A4A78] px-7 py-3.5 text-center text-sm font-semibold text-white shadow-[0_12px_30px_-12px_rgba(58,74,120,0.6)] transition-all duration-300 hover:-translate-y-1 hover:bg-[#2F3D68] hover:shadow-[0_20px_40px_-12px_rgba(58,74,120,0.7)]"
+              className="hero-btn group relative overflow-hidden rounded-full bg-gradient-to-r from-[var(--portfolio-accent)] to-[var(--portfolio-status)] px-7 py-3.5 text-center text-sm font-semibold text-white shadow-[0_12px_30px_-12px_rgba(23,60,55, 0.45)] transition-all duration-300 hover:-translate-y-1 hover:from-[var(--portfolio-accent-hover)] hover:to-[var(--portfolio-accent-hover)] hover:shadow-[0_20px_40px_-12px_rgba(23,60,55, 0.58)]"
             >
               <span className="relative z-10">
                 View My Work
@@ -247,7 +166,7 @@ function Hero() {
 
             <a
               href="#contact"
-              className="hero-btn rounded-full border border-[#3A4A78] px-7 py-3.5 text-center text-sm font-semibold text-[#3A4A78] transition-all duration-300 hover:-translate-y-1 hover:bg-[#3A4A78] hover:text-white"
+              className="hero-btn rounded-full border border-[var(--portfolio-text-primary)] px-7 py-3.5 text-center text-sm font-semibold text-[var(--portfolio-text-primary)] transition-all duration-300 hover:-translate-y-1 hover:bg-[var(--portfolio-accent-hover)] hover:text-white"
             >
               Let's Connect
             </a>
@@ -261,49 +180,49 @@ function Hero() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub"
-              className="group relative text-sm font-semibold text-[#3A4A78]/70 transition-colors hover:text-[#3A4A78]"
+              className="group relative text-sm font-medium text-[var(--portfolio-text-primary)]/70 transition-colors hover:text-[var(--portfolio-text-primary)]"
             >
               GitHub
-              <span className="absolute -bottom-1 left-0 h-px w-0 bg-[#3A4A78] transition-all duration-300 group-hover:w-full" />
+              <span className="absolute -bottom-1 left-0 h-px w-0 bg-[var(--portfolio-accent)] transition-all duration-300 group-hover:w-full" />
             </a>
 
-            <span className="h-1 w-1 rounded-full bg-[#596A99]" />
+            <span className="h-1 w-1 rounded-full bg-[var(--portfolio-text-secondary)]" />
 
             <a
               href="https://www.linkedin.com/in/altafshaikh7781/"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="LinkedIn"
-              className="group relative text-sm font-semibold text-[#3A4A78]/70 transition-colors hover:text-[#3A4A78]"
+              className="group relative text-sm font-medium text-[var(--portfolio-text-primary)]/70 transition-colors hover:text-[var(--portfolio-text-primary)]"
             >
               LinkedIn
-              <span className="absolute -bottom-1 left-0 h-px w-0 bg-[#3A4A78] transition-all duration-300 group-hover:w-full" />
+              <span className="absolute -bottom-1 left-0 h-px w-0 bg-[var(--portfolio-accent)] transition-all duration-300 group-hover:w-full" />
             </a>
 
-            <span className="h-1 w-1 rounded-full bg-[#596A99]" />
+            <span className="h-1 w-1 rounded-full bg-[var(--portfolio-text-secondary)]" />
 
             <a
               href="https://www.instagram.com/er.altaf_shaikh"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Instagram"
-              className="group relative text-sm font-semibold text-[#3A4A78]/70 transition-colors hover:text-[#3A4A78]"
+              className="group relative text-sm font-medium text-[var(--portfolio-text-primary)]/70 transition-colors hover:text-[var(--portfolio-text-primary)]"
             >
               Instagram
-              <span className="absolute -bottom-1 left-0 h-px w-0 bg-[#3A4A78] transition-all duration-300 group-hover:w-full" />
+              <span className="absolute -bottom-1 left-0 h-px w-0 bg-[var(--portfolio-accent)] transition-all duration-300 group-hover:w-full" />
             </a>
 
-            <span className="h-1 w-1 rounded-full bg-[#596A99]" />
+            <span className="h-1 w-1 rounded-full bg-[var(--portfolio-text-secondary)]" />
 
             <a
               href="/resume.pdf"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Open Resume"
-              className="group relative text-sm font-semibold text-[#3A4A78]/70 transition-colors hover:text-[#3A4A78]"
+              className="group relative text-sm font-medium text-[var(--portfolio-text-primary)]/70 transition-colors hover:text-[var(--portfolio-text-primary)]"
             >
               Resume
-              <span className="absolute -bottom-1 left-0 h-px w-0 bg-[#3A4A78] transition-all duration-300 group-hover:w-full" />
+              <span className="absolute -bottom-1 left-0 h-px w-0 bg-[var(--portfolio-accent)] transition-all duration-300 group-hover:w-full" />
             </a>
           </div>
         </div>
@@ -314,24 +233,33 @@ function Hero() {
 
         <div className="hero-photo-wrap relative flex justify-center lg:justify-end">
           <div className="hero-photo-glow pointer-events-none absolute inset-0 flex items-center justify-center lg:justify-end">
-            <div className="h-[340px] w-[340px] rounded-full bg-[#596A99]/25 blur-[90px] sm:h-[420px] sm:w-[420px] lg:h-[480px] lg:w-[480px]" />
+            <div className="h-[340px] w-[340px] rounded-full bg-[var(--portfolio-text-secondary)]/25 blur-[90px] sm:h-[420px] sm:w-[420px] lg:h-[480px] lg:w-[480px]" />
           </div>
 
+          <div
+            aria-hidden="true"
+            className="hero-photo-shape hero-photo-shape-frame absolute left-[7%] top-[10%] z-0 h-[70%] w-[82%] rotate-[21deg] rounded-[42px]"
+          />
+          <div
+            aria-hidden="true"
+            className="hero-photo-shape hero-photo-shape-main absolute left-[14%] top-[13%] z-0 h-[66%] w-[70%] rotate-[21deg] rounded-[38px]"
+          />
+
           <div className="hero-photo-ring pointer-events-none absolute inset-0 flex items-center justify-center lg:justify-end">
-            <div className="h-[360px] w-[360px] rounded-full border border-dashed border-[#3A4A78]/20 sm:h-[440px] sm:w-[440px] lg:h-[500px] lg:w-[500px]" />
+            <div className="h-[360px] w-[360px] rounded-full border border-dashed border-[var(--portfolio-text-primary)]/20 sm:h-[440px] sm:w-[440px] lg:h-[500px] lg:w-[500px]" />
           </div>
 
           <div className="hero-photo-dots pointer-events-none absolute inset-0 flex items-center justify-center lg:justify-end">
             <div className="relative h-[360px] w-[360px] sm:h-[440px] sm:w-[440px] lg:h-[500px] lg:w-[500px]">
-              <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-[#3A4A78]" />
+              <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-[var(--portfolio-accent)]" />
 
-              <span className="absolute -bottom-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#596A99]" />
+              <span className="absolute -bottom-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[var(--portfolio-text-secondary)]" />
 
-              <span className="absolute -left-1 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-[#596A99]" />
+              <span className="absolute -left-1 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-[var(--portfolio-text-secondary)]" />
             </div>
           </div>
 
-          <div className="hero-photo relative z-10 w-full max-w-[420px] sm:max-w-[480px] lg:max-w-[520px]">
+          <div className="hero-photo relative z-10 w-full max-w-[360px] sm:max-w-[400px] lg:max-w-[440px]">
             <div className="hero-photo-crop relative w-full overflow-hidden">
               {/* IMPORTANT:
                   Vite-safe image import
@@ -366,19 +294,19 @@ function Hero() {
         aria-label="Scroll to About section"
         className="hero-scroll group absolute bottom-6 left-1/2 z-50 flex -translate-x-1/2 flex-col items-center"
       >
-        <span className="hero-scroll-text mb-2 text-[8px] font-bold uppercase tracking-[0.38em] text-[#3A4A78]/50 transition-all duration-300 group-hover:text-[#3A4A78]">
+        <span className="hero-scroll-text mb-2 text-[8px] font-medium uppercase tracking-[0.38em] text-[var(--portfolio-text-primary)]/50 transition-all duration-300 group-hover:text-[var(--portfolio-text-primary)]">
           Explore
         </span>
 
-        <span className="hero-mouse relative flex h-[56px] w-[34px] items-start justify-center rounded-full border-[1.5px] border-[#3A4A78]/45 bg-[#F0E4B8]/30 shadow-[0_8px_30px_rgba(58,74,120,0.08)] backdrop-blur-md transition-all duration-500 group-hover:-translate-y-2 group-hover:border-[#3A4A78] group-hover:shadow-[0_15px_35px_rgba(58,74,120,0.18)]">
+        <span className="hero-mouse relative flex h-[56px] w-[34px] items-start justify-center rounded-full border-[1.5px] border-[var(--portfolio-text-primary)]/45 bg-[var(--portfolio-background)]/30 shadow-[0_8px_30px_rgba(23,60,55, 0.08)] backdrop-blur-md transition-all duration-500 group-hover:-translate-y-2 group-hover:border-[var(--portfolio-text-primary)] group-hover:shadow-[0_15px_35px_rgba(23,60,55, 0.18)]">
           <span className="pointer-events-none absolute inset-x-2 top-1 h-3 rounded-full bg-white/20 blur-sm" />
 
-          <span className="hero-mouse-wheel absolute left-1/2 top-[10px] h-[9px] w-[3px] -translate-x-1/2 rounded-full bg-[#3A4A78]" />
+          <span className="hero-mouse-wheel absolute left-1/2 top-[10px] h-[9px] w-[3px] -translate-x-1/2 rounded-full bg-[var(--portfolio-accent)]" />
 
-          <span className="pointer-events-none absolute left-1/2 top-[8px] h-4 w-4 -translate-x-1/2 rounded-full bg-[#596A99]/10 blur-md" />
+          <span className="pointer-events-none absolute left-1/2 top-[8px] h-4 w-4 -translate-x-1/2 rounded-full bg-[var(--portfolio-text-secondary)]/10 blur-md" />
         </span>
 
-        <span className="hero-scroll-arrow mt-2 flex h-5 w-5 items-center justify-center text-[#3A4A78]/55 transition-all duration-300 group-hover:translate-y-1 group-hover:text-[#3A4A78]">
+        <span className="hero-scroll-arrow mt-2 flex h-5 w-5 items-center justify-center text-[var(--portfolio-text-primary)]/55 transition-all duration-300 group-hover:translate-y-1 group-hover:text-[var(--portfolio-text-primary)]">
           <svg
             width="15"
             height="15"
@@ -397,7 +325,7 @@ function Hero() {
           </svg>
         </span>
 
-        <span className="hero-scroll-line mt-1 h-[2px] w-1 rounded-full bg-[#596A99]/40 transition-all duration-500 group-hover:w-4 group-hover:bg-[#3A4A78]/60" />
+        <span className="hero-scroll-line mt-1 h-[2px] w-1 rounded-full bg-[var(--portfolio-text-secondary)]/40 transition-all duration-500 group-hover:w-4 group-hover:bg-[var(--portfolio-accent-hover)]/60" />
       </button>
 
       {/* =================================================
@@ -405,8 +333,52 @@ function Hero() {
       ================================================= */}
 
       <style>{`
+        .hero-orb-upper-left {
+          background: linear-gradient(135deg, rgba(23,60,55, 0.16), rgba(23,60,55, 0.03));
+        }
+
+        .hero-orb-lower-right {
+          background: linear-gradient(135deg, rgba(23,60,55, 0.12), rgba(23,60,55, 0.08));
+        }
+
+        .hero-dot-pattern {
+          background-image: radial-gradient(rgba(83,98,92, 0.62) 1.4px, transparent 1.7px);
+          background-size: 16px 16px;
+          mask-image: radial-gradient(ellipse, #000 35%, transparent 76%);
+        }
+
+        .hero-floating-square {
+          background: linear-gradient(135deg, var(--portfolio-text-secondary), var(--portfolio-accent));
+          box-shadow: 0 8px 20px rgba(23,60,55, 0.25);
+          animation: heroShapeFloat 6s ease-in-out infinite;
+        }
+
+        .hero-square-two {
+          animation-delay: -2.6s;
+        }
+
+        @keyframes heroShapeFloat {
+          0%, 100% { transform: translateY(0) rotate(0deg); }
+          50% { transform: translateY(-12px) rotate(12deg); }
+        }
+
+        .hero-photo-shape-frame {
+          border: 1px solid rgba(23,60,55, 0.18);
+          background: linear-gradient(145deg, rgba(62,140,112, 0.07), rgba(23,60,55, 0.03));
+        }
+
+        .hero-photo-shape-main {
+          background: linear-gradient(135deg, var(--portfolio-status) 0%, var(--portfolio-accent-hover) 54%, var(--portfolio-accent) 100%);
+          box-shadow: 0 32px 72px rgba(23,60,55, 0.2);
+        }
+
         .hero-glow {
           animation: heroGlowFloat 12s ease-in-out infinite;
+        }
+
+        .hero-parallax-layer {
+          translate: 0 var(--motion-parallax-y);
+          will-change: translate;
         }
 
         .hero-glow-right {
@@ -458,7 +430,7 @@ function Hero() {
           display: inline-block;
           width: 32px;
           height: 1px;
-          background: rgba(89, 106, 153, 0.6);
+          background: rgba(83,98,92, 0.6);
           transform-origin: left center;
           scale: 0 1;
           transition: scale 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
@@ -478,6 +450,27 @@ function Hero() {
         .hero-title-line {
           display: inline-block;
           min-height: 1em;
+          opacity: 0;
+          translate: 0 105%;
+          filter: blur(8px);
+          transition:
+            opacity var(--motion-duration-reveal) var(--motion-ease-signature),
+            translate var(--motion-duration-reveal) var(--motion-ease-signature),
+            filter var(--motion-duration-reveal) var(--motion-ease-signature);
+        }
+
+        .hero-title-mask:nth-child(1) .hero-title-line {
+          transition-delay: 80ms;
+        }
+
+        .hero-title-mask:nth-child(2) .hero-title-line {
+          transition-delay: 160ms;
+        }
+
+        .is-revealed .hero-title-line {
+          opacity: 1;
+          translate: 0 0;
+          filter: blur(0);
         }
 
         .sr-only {
@@ -494,77 +487,6 @@ function Hero() {
 
         .hero-char {
           display: inline-block;
-          opacity: 0;
-          translate: 0 0.9em;
-          filter: blur(8px);
-          scale: 0.7;
-          transition:
-            opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-            translate 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-            filter 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-            scale 0.7s cubic-bezier(0.34, 1.4, 0.64, 1);
-        }
-
-        .hero-char.is-visible {
-          opacity: 1;
-          translate: 0 0;
-          filter: blur(0);
-          scale: 1;
-        }
-
-        .hero-cursor {
-          display: inline-block;
-          width: 0.07em;
-          height: 0.85em;
-          margin-left: 0.06em;
-          vertical-align: -0.05em;
-          background-color: #3A4A78;
-          border-radius: 2px;
-          translate: 0 0.02em;
-          animation: heroCursorBlink 1s ease-in-out infinite;
-        }
-
-        .hero-cursor-idle {
-          animation: heroCursorBlink 1.2s ease-in-out infinite;
-        }
-
-        @keyframes heroCursorBlink {
-          0%, 45% {
-            opacity: 1;
-          }
-
-          50%, 100% {
-            opacity: 0.1;
-          }
-        }
-
-        .hero-title-dot-pop {
-          display: inline-block;
-          animation: heroDotPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-          transform-origin: center bottom;
-        }
-
-        @keyframes heroDotPop {
-          0% {
-            opacity: 0;
-            scale: 0.3;
-            translate: 0 10px;
-            filter: blur(6px);
-          }
-
-          60% {
-            opacity: 1;
-            scale: 1.18;
-            translate: 0 -2px;
-            filter: blur(0);
-          }
-
-          100% {
-            opacity: 1;
-            scale: 1;
-            translate: 0 0;
-            filter: blur(0);
-          }
         }
 
         .hero-role {
@@ -572,9 +494,9 @@ function Hero() {
           translate: 0 22px;
           filter: blur(6px);
           transition:
-            opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1) 2.6s,
-            translate 0.9s cubic-bezier(0.22, 1, 0.36, 1) 2.6s,
-            filter 0.9s cubic-bezier(0.22, 1, 0.36, 1) 2.6s;
+            opacity 0.75s var(--motion-ease-signature) 0.42s,
+            translate 0.75s var(--motion-ease-signature) 0.42s,
+            filter 0.75s var(--motion-ease-signature) 0.42s;
         }
 
         .is-revealed .hero-role {
@@ -587,8 +509,8 @@ function Hero() {
           opacity: 0;
           translate: 0 22px;
           transition:
-            opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1) 2.75s,
-            translate 0.9s cubic-bezier(0.22, 1, 0.36, 1) 2.75s;
+            opacity 0.75s var(--motion-ease-signature) 0.56s,
+            translate 0.75s var(--motion-ease-signature) 0.56s;
         }
 
         .is-revealed .hero-desc {
@@ -600,8 +522,8 @@ function Hero() {
           opacity: 0;
           translate: 0 24px;
           transition:
-            opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1) 2.9s,
-            translate 0.9s cubic-bezier(0.22, 1, 0.36, 1) 2.9s;
+            opacity 0.75s var(--motion-ease-signature) 0.7s,
+            translate 0.75s var(--motion-ease-signature) 0.7s;
         }
 
         .is-revealed .hero-buttons {
@@ -613,8 +535,8 @@ function Hero() {
           opacity: 0;
           translate: 0 20px;
           transition:
-            opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1) 3.05s,
-            translate 0.9s cubic-bezier(0.22, 1, 0.36, 1) 3.05s;
+            opacity 0.75s var(--motion-ease-signature) 0.84s,
+            translate 0.75s var(--motion-ease-signature) 0.84s;
         }
 
         .is-revealed .hero-social {
@@ -687,29 +609,29 @@ function Hero() {
           object-fit: contain;
           object-position: top center;
           filter: drop-shadow(
-            0 30px 45px rgba(58, 74, 120, 0.25)
+            0 30px 45px rgba(23,60,55, 0.25)
           );
         }
 
         .hero-photo-fade {
           background: linear-gradient(
             to bottom,
-            rgba(240, 228, 184, 0) 0%,
-            rgba(240, 228, 184, 0.15) 25%,
-            rgba(240, 228, 184, 0.4) 45%,
-            rgba(240, 228, 184, 0.7) 65%,
-            rgba(240, 228, 184, 0.9) 82%,
-            rgba(240, 228, 184, 0.98) 94%,
-            #F0E4B8 100%
+            rgba(245,245,240, 0) 0%,
+            rgba(245,245,240, 0.15) 25%,
+            rgba(245,245,240, 0.4) 45%,
+            rgba(245,245,240, 0.7) 65%,
+            rgba(245,245,240, 0.9) 82%,
+            rgba(245,245,240, 0.98) 94%,
+            var(--portfolio-background) 100%
           );
         }
 
         .hero-photo-fade-solid {
           background: linear-gradient(
             to bottom,
-            rgba(240, 228, 184, 0) 0%,
-            rgba(240, 228, 184, 0.6) 40%,
-            #F0E4B8 100%
+            rgba(245,245,240, 0) 0%,
+            rgba(245,245,240, 0.6) 40%,
+            var(--portfolio-background) 100%
           );
         }
 
@@ -793,7 +715,7 @@ function Hero() {
         .hero-mouse {
           box-shadow:
             inset 0 1px 2px rgba(255, 255, 255, 0.4),
-            0 8px 25px rgba(58, 74, 120, 0.08);
+            0 8px 25px rgba(23,60,55, 0.08);
         }
 
         .hero-mouse-wheel {
@@ -911,19 +833,19 @@ function Hero() {
         @media (prefers-reduced-motion: reduce) {
           .hero-glow,
           .hero-grid,
+          .hero-floating-square,
           .hero-photo,
           .hero-photo-glow,
           .hero-photo-ring > div,
           .hero-photo-dots > div,
           .hero-mouse-wheel,
           .hero-scroll-arrow,
-          .hero-scroll-line,
-          .hero-cursor,
-          .hero-title-dot-pop {
+          .hero-scroll-line {
             animation: none !important;
           }
 
           .hero-label,
+          .hero-title-line,
           .hero-role,
           .hero-desc,
           .hero-buttons,
@@ -937,18 +859,6 @@ function Hero() {
             scale: 1 !important;
             filter: none !important;
             transition: none !important;
-          }
-
-          .hero-char {
-            opacity: 1 !important;
-            translate: 0 0 !important;
-            filter: none !important;
-            scale: 1 !important;
-            transition: none !important;
-          }
-
-          .hero-cursor {
-            opacity: 1 !important;
           }
         }
       `}</style>
