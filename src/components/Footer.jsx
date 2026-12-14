@@ -1,45 +1,21 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { FaGithub, FaLinkedin, FaInstagram } from "react-icons/fa";
+import { useScrollReveal } from "../hooks/useScrollReveal";
+import { useMotion } from "../hooks/useMotion";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
 
   const footerRef = useRef(null);
-  const [revealed, setRevealed] = useState(false);
-
-  /* ===========================================
-     SCROLL REVEAL
-  =========================================== */
-
-  useEffect(() => {
-    const el = footerRef.current;
-    if (!el) return;
-
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setRevealed(true);
-            obs.disconnect();
-          }
-        });
-      },
-      { threshold: 0.15 }
-    );
-
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
+  const revealed = useScrollReveal(footerRef);
+  const { scrollTo } = useMotion();
 
   /* ===========================================
      BACK TO TOP
   =========================================== */
 
   const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
+    scrollTo(0);
   };
 
   const navLinks = [
@@ -72,7 +48,7 @@ const Footer = () => {
   return (
     <footer
       ref={footerRef}
-      className={`footer-section relative overflow-hidden border-t border-[#D9CC9C] bg-[#F0E4B8] text-[#26365F] ${
+      className={`footer-section relative overflow-hidden border-t border-[var(--portfolio-border)] bg-[var(--portfolio-background)] text-[var(--portfolio-text-primary)] ${
         revealed ? "is-revealed" : ""
       }`}
     >
@@ -81,11 +57,11 @@ const Footer = () => {
       =========================================== */}
 
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="footer-glow footer-glow-right pointer-events-none absolute -right-32 -top-32 h-72 w-72 rounded-full bg-[#596A99]/10 blur-3xl" />
-        <div className="footer-glow footer-glow-left pointer-events-none absolute -bottom-40 -left-32 h-80 w-80 rounded-full bg-[#3A4A78]/10 blur-3xl" />
+        <div className="footer-glow footer-glow-right pointer-events-none absolute -right-32 -top-32 h-72 w-72 rounded-full bg-[var(--portfolio-text-secondary)]/10 blur-3xl" />
+        <div className="footer-glow footer-glow-left pointer-events-none absolute -bottom-40 -left-32 h-80 w-80 rounded-full bg-[var(--portfolio-accent)]/10 blur-3xl" />
 
         {/* Subtle bottom fade to cream */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#F0E4B8] to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[var(--portfolio-background)] to-transparent" />
       </div>
 
       <div className="relative mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-16 lg:px-10">
@@ -102,10 +78,6 @@ const Footer = () => {
           <div className="footer-brand max-w-md">
             <a
               href="#home"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToTop();
-              }}
               className="group inline-flex items-center"
               aria-label="Back to top"
             >
@@ -113,17 +85,17 @@ const Footer = () => {
                 className="
                   relative
                   text-2xl
-                  font-black
+                  font-bold
                   tracking-[-0.08em]
-                  text-[#3A4A78]
+                  text-[var(--portfolio-text-primary)]
                   transition-colors
                   duration-500
-                  group-hover:text-[#596A99]
+                  group-hover:text-[var(--portfolio-text-secondary)]
                   sm:text-3xl
                 "
               >
                 &lt;DEV
-                <span className="text-[#596A99] transition-colors duration-500 group-hover:text-[#3A4A78]">
+                <span className="text-[var(--portfolio-text-secondary)] transition-colors duration-500 group-hover:text-[var(--portfolio-text-primary)]">
                   /&gt;
                 </span>
 
@@ -137,7 +109,7 @@ const Footer = () => {
                     h-[2px]
                     w-0
                     rounded-full
-                    bg-[#3A4A78]
+                    bg-[var(--portfolio-accent)]
                     transition-all
                     duration-500
                     ease-[cubic-bezier(0.22,1,0.36,1)]
@@ -147,9 +119,9 @@ const Footer = () => {
               </span>
             </a>
 
-            <p className="mt-5 max-w-sm text-sm leading-7 text-[#596A99] sm:text-[15px]">
+            <p className="mt-5 max-w-sm text-sm leading-7 text-[var(--portfolio-text-secondary)] sm:text-[15px]">
               Building meaningful digital experiences through
-              <span className="font-semibold text-[#3A4A78]">
+              <span className="font-medium text-[var(--portfolio-text-primary)]">
                 {" "}
                 AI, ML &amp; Full Stack Development.
               </span>
@@ -161,7 +133,7 @@ const Footer = () => {
           ========================================= */}
 
           <nav aria-label="Footer navigation" className="footer-nav">
-            <div className="flex flex-wrap gap-x-7 gap-y-3 text-sm font-semibold text-[#596A99]">
+            <div className="flex flex-wrap gap-x-7 gap-y-3 text-sm font-medium text-[var(--portfolio-text-secondary)]">
               {navLinks.map((link) => (
                 <a
                   key={link.name}
@@ -172,7 +144,7 @@ const Footer = () => {
                     py-1
                     transition-colors
                     duration-300
-                    hover:text-[#3A4A78]
+                    hover:text-[var(--portfolio-text-primary)]
                   "
                 >
                   {link.name}
@@ -188,7 +160,7 @@ const Footer = () => {
                       w-0
                       -translate-x-1/2
                       rounded-full
-                      bg-[#3A4A78]
+                      bg-[var(--portfolio-accent)]
                       transition-all
                       duration-500
                       ease-[cubic-bezier(0.22,1,0.36,1)]
@@ -226,17 +198,17 @@ const Footer = () => {
                     overflow-hidden
                     rounded-full
                     border
-                    border-[#D9CC9C]
+                    border-[var(--portfolio-border)]
                     bg-white/40
-                    text-[#3A4A78]
+                    text-[var(--portfolio-text-primary)]
                     transition-all
                     duration-500
                     ease-[cubic-bezier(0.22,1,0.36,1)]
                     hover:-translate-y-1
-                    hover:border-[#3A4A78]
-                    hover:bg-[#3A4A78]
+                    hover:border-[var(--portfolio-text-primary)]
+                    hover:bg-[var(--portfolio-accent-hover)]
                     hover:text-white
-                    hover:shadow-[0_12px_25px_-10px_rgba(58,74,120,0.6)]
+                    hover:shadow-[0_12px_25px_-10px_rgba(23,60,55, 0.6)]
                   "
                 >
                   {/* Fill overlay */}
@@ -247,10 +219,10 @@ const Footer = () => {
                       absolute
                       inset-0
                       rounded-full
-                      bg-[#3A4A78]/0
+                      bg-[var(--portfolio-accent)]/0
                       transition-all
                       duration-500
-                      group-hover:bg-[#3A4A78]
+                      group-hover:bg-[var(--portfolio-accent-hover)]
                     "
                   />
 
@@ -277,16 +249,16 @@ const Footer = () => {
         =========================================== */}
 
         <div className="footer-divider my-9 flex items-center gap-4">
-          <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#D9CC9C] to-[#D9CC9C]" />
-          <span className="h-1.5 w-1.5 rounded-full bg-[#3A4A78]/60" />
-          <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#D9CC9C] to-[#D9CC9C]" />
+          <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[var(--portfolio-border)] to-[var(--portfolio-border)]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--portfolio-accent)]/60" />
+          <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[var(--portfolio-border)] to-[var(--portfolio-border)]" />
         </div>
 
         {/* ===========================================
             BOTTOM BAR
         =========================================== */}
 
-        <div className="footer-bottom flex flex-col gap-4 text-xs text-[#596A99] sm:flex-row sm:items-center sm:justify-between sm:text-sm">
+        <div className="footer-bottom flex flex-col gap-4 text-xs text-[var(--portfolio-text-secondary)] sm:flex-row sm:items-center sm:justify-between sm:text-sm">
           <p className="flex items-center gap-2">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
             © {currentYear} Altaf Shaikh. All rights reserved.
@@ -294,12 +266,12 @@ const Footer = () => {
 
           <p className="group flex items-center gap-2">
             Designed &amp; built with{" "}
-            <span className="font-semibold text-[#3A4A78]">React</span>
+            <span className="font-medium text-[var(--portfolio-text-primary)]">React</span>
 
             {/* Tiny heart pulse */}
             <span
               aria-hidden="true"
-              className="inline-block text-[#3A4A78] transition-transform duration-500 group-hover:scale-125"
+              className="inline-block text-[var(--portfolio-text-primary)] transition-transform duration-500 group-hover:scale-125"
             >
               ♥
             </span>
@@ -330,19 +302,19 @@ const Footer = () => {
           overflow-hidden
           rounded-full
           border
-          border-[#D9CC9C]
-          bg-[#F0E4B8]/80
-          text-[#3A4A78]
-          shadow-[0_8px_25px_-10px_rgba(58,74,120,0.4)]
+          border-[var(--portfolio-border)]
+          bg-[var(--portfolio-background)]/80
+          text-[var(--portfolio-text-primary)]
+          shadow-[0_8px_25px_-10px_rgba(23,60,55, 0.4)]
           backdrop-blur-md
           transition-all
           duration-500
           ease-[cubic-bezier(0.22,1,0.36,1)]
           hover:-translate-y-1
-          hover:border-[#3A4A78]
-          hover:bg-[#3A4A78]
-          hover:text-[#F0E4B8]
-          hover:shadow-[0_15px_30px_-10px_rgba(58,74,120,0.65)]
+          hover:border-[var(--portfolio-text-primary)]
+          hover:bg-[var(--portfolio-accent-hover)]
+          hover:text-[var(--portfolio-background)]
+          hover:shadow-[0_15px_30px_-10px_rgba(23,60,55, 0.65)]
           sm:bottom-8
           sm:right-8
           sm:h-12
