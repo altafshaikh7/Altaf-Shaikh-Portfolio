@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { SiGithub } from "react-icons/si";
+import { useScrollReveal } from "../hooks/useScrollReveal";
 
 const categories = ["Full Stack", "AI / ML", "Frontend"];
 
@@ -210,7 +211,7 @@ const projects = [
     ],
 
     github:
-      "https://github.com/altafshaikh7/satquery",
+      "https://github.com/altafshaikh7/Satellite-Sensing-AI",
 
     live: null,
   },
@@ -318,28 +319,7 @@ function Projects() {
   ===================================================== */
 
   const sectionRef = useRef(null);
-  const [revealed, setRevealed] = useState(false);
-
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setRevealed(true);
-            observer.disconnect();
-          }
-        });
-      },
-      { threshold: 0.12 }
-    );
-
-    observer.observe(el);
-
-    return () => observer.disconnect();
-  }, []);
+  const revealed = useScrollReveal(sectionRef);
 
   // =====================================================
   // FILTER
@@ -449,7 +429,7 @@ function Projects() {
       <section
         id="projects"
         ref={sectionRef}
-        className={`projects-section w-full overflow-hidden bg-[#F0E4B8] px-4 py-20 sm:px-6 sm:py-24 lg:px-8 lg:py-28 ${
+        className={`projects-section w-full overflow-hidden bg-[var(--portfolio-background)] px-4 py-20 sm:px-6 sm:py-24 lg:px-8 lg:py-28 ${
           revealed ? "is-revealed" : ""
         }`}
       >
@@ -462,7 +442,7 @@ function Projects() {
           <div className="projects-header flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
 
             <div>
-              <p className="projects-label mb-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#596A99] sm:text-xs">
+              <p className="projects-label mb-3 text-[11px] font-medium uppercase tracking-[0.25em] text-[var(--portfolio-text-secondary)] sm:text-xs">
                 <span
                   className="projects-label-line"
                   aria-hidden="true"
@@ -470,7 +450,7 @@ function Projects() {
                 Selected Work
               </p>
 
-              <h2 className="projects-title text-4xl font-black leading-[0.95] tracking-[-0.04em] text-[#3A4A78] sm:text-5xl lg:text-6xl">
+              <h2 className="projects-title text-4xl font-bold leading-[0.95] tracking-[-0.04em] text-[var(--portfolio-text-primary)] sm:text-5xl lg:text-6xl">
                 <span className="projects-title-mask">
                   <span className="projects-title-line">
                     Projects I've
@@ -489,7 +469,7 @@ function Projects() {
                 CATEGORY BUTTONS
             ================================================= */}
 
-            <div className="projects-categories flex w-fit max-w-full flex-wrap gap-1 rounded-full border border-[#D9CC9C] bg-white/30 p-1.5 backdrop-blur-sm">
+            <div className="projects-categories flex w-fit max-w-full flex-wrap gap-1 rounded-full border border-[var(--portfolio-border)] bg-white/30 p-1.5 backdrop-blur-sm">
 
               {categories.map((item) => (
                 <button
@@ -498,10 +478,10 @@ function Projects() {
                   onClick={() =>
                     changeCategory(item)
                   }
-                  className={`rounded-full px-3 py-2 text-[11px] font-bold transition-all duration-300 sm:px-4 sm:py-2.5 sm:text-xs ${
+                  className={`rounded-full px-3 py-2 text-[11px] font-semibold transition-all duration-300 sm:px-4 sm:py-2.5 sm:text-xs ${
                     category === item
-                      ? "bg-[#3A4A78] text-white shadow-md"
-                      : "text-[#596A99] hover:text-[#3A4A78]"
+                      ? "bg-[var(--portfolio-accent)] text-white shadow-md"
+                      : "text-[var(--portfolio-text-secondary)] hover:text-[var(--portfolio-text-primary)]"
                   }`}
                 >
                   {item}
@@ -549,10 +529,10 @@ function Projects() {
                   onClick={previousProjects}
                   disabled={page === 0}
                   aria-label="Previous projects"
-                  className={`flex h-10 w-10 items-center justify-center rounded-full border border-[#3A4A78]/30 text-[#3A4A78] transition-all sm:h-11 sm:w-11 ${
+                  className={`flex h-10 w-10 items-center justify-center rounded-full border border-[var(--portfolio-text-primary)]/30 text-[var(--portfolio-text-primary)] transition-all sm:h-11 sm:w-11 ${
                     page === 0
                       ? "cursor-not-allowed opacity-30"
-                      : "hover:bg-[#3A4A78] hover:text-white"
+                      : "hover:bg-[var(--portfolio-accent-hover)] hover:text-white"
                   }`}
                 >
                   <svg
@@ -577,10 +557,10 @@ function Projects() {
                     page === totalPages - 1
                   }
                   aria-label="Next projects"
-                  className={`flex h-10 w-10 items-center justify-center rounded-full bg-[#3A4A78] text-white shadow-md transition-all sm:h-11 sm:w-11 ${
+                  className={`flex h-10 w-10 items-center justify-center rounded-full bg-[var(--portfolio-accent)] text-white shadow-md transition-all sm:h-11 sm:w-11 ${
                     page === totalPages - 1
                       ? "cursor-not-allowed opacity-30"
-                      : "hover:bg-[#2F3D68]"
+                      : "hover:bg-[var(--portfolio-accent-hover)]"
                   }`}
                 >
                   <svg
@@ -607,15 +587,15 @@ function Projects() {
               PAGE INFO
           ================================================= */}
 
-          <div className="projects-pageinfo mx-auto mt-6 flex max-w-5xl items-center justify-between border-t border-[#D9CC9C] pt-4">
+          <div className="projects-pageinfo mx-auto mt-6 flex max-w-5xl items-center justify-between border-t border-[var(--portfolio-border)] pt-4">
 
-            <p className="text-[10px] font-medium text-[#596A99] sm:text-xs">
+            <p className="text-[10px] font-medium text-[var(--portfolio-text-secondary)] sm:text-xs">
               {category} Projects
             </p>
 
             <div className="flex items-center gap-3">
 
-              <p className="text-[10px] font-bold text-[#3A4A78] sm:text-xs">
+              <p className="text-[10px] font-medium text-[var(--portfolio-text-primary)] sm:text-xs">
                 {page + 1} / {totalPages}
               </p>
 
@@ -639,8 +619,8 @@ function Projects() {
                     }`}
                     className={`h-1.5 rounded-full transition-all ${
                       page === index
-                        ? "w-6 bg-[#3A4A78]"
-                        : "w-1.5 bg-[#3A4A78]/20"
+                        ? "w-6 bg-[var(--portfolio-accent)]"
+                        : "w-1.5 bg-[var(--portfolio-accent)]/20"
                     }`}
                   />
                 ))}
@@ -742,7 +722,7 @@ function Projects() {
           display: inline-block;
           width: 32px;
           height: 1px;
-          background: rgba(89, 106, 153, 0.6);
+          background: rgba(83,98,92, 0.6);
 
           transform-origin: left center;
           scale: 0 1;
@@ -788,16 +768,16 @@ function Projects() {
         }
 
         .projects-title-accent {
-          color: #596A99;
+          color: var(--portfolio-text-secondary);
 
           background-image:
             linear-gradient(
               100deg,
-              #596A99 0%,
-              #596A99 40%,
-              #3A4A78 50%,
-              #596A99 60%,
-              #596A99 100%
+              var(--portfolio-text-secondary) 0%,
+              var(--portfolio-text-secondary) 40%,
+              var(--portfolio-text-primary) 50%,
+              var(--portfolio-text-secondary) 60%,
+              var(--portfolio-text-secondary) 100%
             );
 
           background-size: 200% 100%;
@@ -974,7 +954,7 @@ function Projects() {
 
           .projects-title-accent {
             animation: none !important;
-            -webkit-text-fill-color: #596A99;
+            -webkit-text-fill-color: var(--portfolio-text-secondary);
             background: none;
           }
         }
@@ -994,7 +974,7 @@ function ProjectCard({ project, index = 0, onOpen }) {
     <article
       onClick={onOpen}
       style={{ "--card-index": index }}
-      className="project-card group min-w-0 cursor-pointer overflow-hidden rounded-[22px] border border-[#D9CC9C]/80 bg-white/20 p-2 shadow-[0_15px_45px_rgba(58,74,120,0.07)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_22px_55px_rgba(58,74,120,0.13)] sm:rounded-[24px] sm:p-2.5"
+      className="project-card group min-w-0 cursor-pointer overflow-hidden rounded-[22px] border border-[var(--portfolio-border)]/80 bg-white/20 p-2 shadow-[0_15px_45px_rgba(23,60,55, 0.07)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_22px_55px_rgba(23,60,55, 0.13)] sm:rounded-[24px] sm:p-2.5"
     >
 
       {/* =================================================
@@ -1003,7 +983,7 @@ function ProjectCard({ project, index = 0, onOpen }) {
 
       <div className="mb-2.5 px-1 sm:mb-3 sm:px-1.5">
 
-        <span className="inline-flex rounded-full border border-white/80 bg-[#F0E4B8] px-3 py-1.5 text-[10px] font-bold text-[#3A4A78] shadow-sm sm:px-3.5 sm:text-[11px]">
+        <span className="inline-flex rounded-full border border-white/80 bg-[var(--portfolio-background)] px-3 py-1.5 text-[10px] font-medium text-[var(--portfolio-text-primary)] shadow-sm sm:px-3.5 sm:text-[11px]">
           {project.category}
         </span>
 
@@ -1014,7 +994,7 @@ function ProjectCard({ project, index = 0, onOpen }) {
       ================================================= */}
 
       <div
-        className={`w-full overflow-hidden rounded-[17px] bg-[#D9CC9C] sm:rounded-[19px] ${
+        className={`w-full overflow-hidden rounded-[17px] bg-[var(--portfolio-border)] sm:rounded-[19px] ${
           isApnaVault ? "aspect-[1901/1018]" : ""
         }`}
       >
@@ -1056,7 +1036,7 @@ function ProjectCard({ project, index = 0, onOpen }) {
           }`}
         >
 
-          <div className="absolute inset-0 bg-gradient-to-br from-[#3A4A78] via-[#596A99] to-[#26365F]" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[var(--portfolio-accent)] via-[var(--portfolio-text-secondary)] to-[var(--portfolio-text-primary)]" />
 
           <div className="absolute -right-12 -top-12 h-40 w-40 rounded-full border border-white/10" />
 
@@ -1085,7 +1065,7 @@ function ProjectCard({ project, index = 0, onOpen }) {
 
           </div>
 
-          <p className="absolute bottom-5 left-0 right-0 z-10 px-4 text-center text-base font-black text-white">
+          <p className="absolute bottom-5 left-0 right-0 z-10 px-4 text-center text-base font-bold text-white">
             {project.title}
           </p>
 
@@ -1103,17 +1083,17 @@ function ProjectCard({ project, index = 0, onOpen }) {
 
           <div className="min-w-0">
 
-            <h3 className="break-words text-lg font-black tracking-tight text-[#3A4A78] sm:text-xl">
+            <h3 className="break-words text-lg font-semibold tracking-tight text-[var(--portfolio-text-primary)] sm:text-xl">
               {project.title}
             </h3>
 
-            <p className="mt-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-[#596A99] sm:text-[10px]">
+            <p className="mt-0.5 text-[9px] font-medium uppercase tracking-[0.14em] text-[var(--portfolio-text-secondary)] sm:text-[10px]">
               {project.language}
             </p>
 
           </div>
 
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#3A4A78]/20 text-[#3A4A78] transition-all duration-300 group-hover:bg-[#3A4A78] group-hover:text-white sm:h-9 sm:w-9">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--portfolio-text-primary)]/20 text-[var(--portfolio-text-primary)] transition-all duration-300 group-hover:bg-[var(--portfolio-accent-hover)] group-hover:text-white sm:h-9 sm:w-9">
 
             <svg
               viewBox="0 0 24 24"
@@ -1135,7 +1115,7 @@ function ProjectCard({ project, index = 0, onOpen }) {
 
         {/* DESCRIPTION */}
 
-        <p className="mt-2 line-clamp-2 text-[11px] leading-[1.5] text-[#596A99] sm:text-xs">
+        <p className="mt-2 line-clamp-2 text-[11px] leading-[1.5] text-[var(--portfolio-text-secondary)] sm:text-xs">
           {project.shortDescription}
         </p>
 
@@ -1148,14 +1128,14 @@ function ProjectCard({ project, index = 0, onOpen }) {
             .map((technology) => (
               <span
                 key={technology}
-                className="max-w-full break-words rounded-full border border-[#D9CC9C] bg-[#F0E4B8]/60 px-2 py-1 text-[8px] font-semibold text-[#3A4A78] sm:text-[9px]"
+                className="max-w-full break-words rounded-full border border-[var(--portfolio-border)] bg-[var(--portfolio-background)]/60 px-2 py-1 text-[8px] font-semibold text-[var(--portfolio-text-primary)] sm:text-[9px]"
               >
                 {technology}
               </span>
             ))}
 
           {project.technologies.length > 4 && (
-            <span className="rounded-full border border-[#D9CC9C] bg-[#F0E4B8]/60 px-2 py-1 text-[8px] font-semibold text-[#596A99]">
+            <span className="rounded-full border border-[var(--portfolio-border)] bg-[var(--portfolio-background)]/60 px-2 py-1 text-[8px] font-semibold text-[var(--portfolio-text-secondary)]">
               +{project.technologies.length - 4}
             </span>
           )}
@@ -1177,7 +1157,7 @@ function ProjectCard({ project, index = 0, onOpen }) {
             href={project.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#3A4A78] px-3.5 py-1.5 text-[9px] font-bold text-white transition-all hover:bg-[#2F3D68] sm:px-4 sm:py-2 sm:text-[10px]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--portfolio-accent)] px-3.5 py-1.5 text-[9px] font-semibold text-white transition-all hover:bg-[var(--portfolio-accent-hover)] sm:px-4 sm:py-2 sm:text-[10px]"
           >
             <SiGithub className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
             GitHub
@@ -1188,7 +1168,7 @@ function ProjectCard({ project, index = 0, onOpen }) {
               href={project.live}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#3A4A78] px-3.5 py-1.5 text-[9px] font-bold text-[#3A4A78] transition-all hover:bg-[#3A4A78] hover:text-white sm:px-4 sm:py-2 sm:text-[10px]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--portfolio-text-primary)] px-3.5 py-1.5 text-[9px] font-semibold text-[var(--portfolio-text-primary)] transition-all hover:bg-[var(--portfolio-accent-hover)] hover:text-white sm:px-4 sm:py-2 sm:text-[10px]"
             >
               Live Demo
             </a>
@@ -1210,7 +1190,8 @@ function ProjectModal({ project, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#26365F]/75 p-2 backdrop-blur-md sm:p-4"
+      data-lenis-prevent
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--portfolio-accent)]/75 p-2 backdrop-blur-md sm:p-4"
       onClick={onClose}
     >
 
@@ -1219,7 +1200,7 @@ function ProjectModal({ project, onClose }) {
       ================================================= */}
 
       <div
-        className="relative w-full max-w-[620px] overflow-hidden rounded-[20px] bg-[#F0E4B8] shadow-2xl sm:rounded-[24px]"
+        className="relative w-full max-w-[620px] overflow-hidden rounded-[20px] bg-[var(--portfolio-background)] shadow-2xl sm:rounded-[24px]"
         onClick={(event) =>
           event.stopPropagation()
         }
@@ -1233,7 +1214,7 @@ function ProjectModal({ project, onClose }) {
           type="button"
           onClick={onClose}
           aria-label="Close project"
-          className="absolute right-2.5 top-2.5 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-[#3A4A78] text-base font-bold text-white shadow-lg transition-all hover:rotate-90 hover:bg-[#2F3D68] sm:right-3.5 sm:top-3.5 sm:h-9 sm:w-9 sm:text-lg"
+          className="absolute right-2.5 top-2.5 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-[var(--portfolio-accent)] text-base font-semibold text-white shadow-lg transition-all hover:rotate-90 hover:bg-[var(--portfolio-accent-hover)] sm:right-3.5 sm:top-3.5 sm:h-9 sm:w-9 sm:text-lg"
         >
           ×
         </button>
@@ -1243,7 +1224,7 @@ function ProjectModal({ project, onClose }) {
         ================================================= */}
 
         <div
-          className={`flex w-full items-center justify-center overflow-hidden bg-[#D9CC9C] ${
+          className={`flex w-full items-center justify-center overflow-hidden bg-[var(--portfolio-border)] ${
             isApnaVault ? "aspect-[1901/1018]" : ""
           }`}
         >
@@ -1277,7 +1258,7 @@ function ProjectModal({ project, onClose }) {
           ================================================= */}
 
           <div
-            className={`modal-image-fallback relative flex h-[170px] w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#3A4A78] via-[#596A99] to-[#26365F] sm:h-[210px] ${
+            className={`modal-image-fallback relative flex h-[170px] w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[var(--portfolio-accent)] via-[var(--portfolio-text-secondary)] to-[var(--portfolio-text-primary)] sm:h-[210px] ${
             project.image ? "hidden" : ""
             }`}
           >
@@ -1311,7 +1292,7 @@ function ProjectModal({ project, onClose }) {
 
             </div>
 
-            <p className="mt-3 text-lg font-black text-white">
+            <p className="mt-3 text-lg font-semibold text-white">
               {project.title}
             </p>
 
@@ -1329,27 +1310,27 @@ function ProjectModal({ project, onClose }) {
 
           {/* CATEGORY */}
 
-          <span className="inline-flex rounded-full bg-[#3A4A78] px-2.5 py-1 text-[8px] font-bold uppercase tracking-[0.12em] text-white sm:px-3 sm:text-[9px]">
+          <span className="inline-flex rounded-full bg-[var(--portfolio-accent)] px-2.5 py-1 text-[8px] font-medium uppercase tracking-[0.12em] text-white sm:px-3 sm:text-[9px]">
             {project.category}
           </span>
 
           {/* TITLE */}
 
-          <h2 className="mt-1.5 break-words text-lg font-black leading-tight tracking-tight text-[#3A4A78] sm:text-2xl">
+          <h2 className="mt-1.5 break-words text-lg font-semibold leading-tight tracking-tight text-[var(--portfolio-text-primary)] sm:text-2xl">
             {project.title}
           </h2>
 
           {/* LANGUAGE */}
 
-          <p className="mt-1 text-[8px] font-bold uppercase tracking-[0.14em] text-[#596A99] sm:text-[9px]">
+          <p className="mt-1 text-[8px] font-medium uppercase tracking-[0.14em] text-[var(--portfolio-text-secondary)] sm:text-[9px]">
             {project.language}
           </p>
 
-          <div className="mt-2 h-px w-8 bg-[#596A99]/40" />
+          <div className="mt-2 h-px w-8 bg-[var(--portfolio-text-secondary)]/40" />
 
           {/* DESCRIPTION */}
 
-          <p className="mt-2 max-w-xl text-[10px] leading-[1.4] text-[#596A99] sm:text-[11px] sm:leading-[1.5]">
+          <p className="mt-2 max-w-xl text-[10px] leading-[1.4] text-[var(--portfolio-text-secondary)] sm:text-[11px] sm:leading-[1.5]">
             {project.description}
           </p>
 
@@ -1359,7 +1340,7 @@ function ProjectModal({ project, onClose }) {
 
           <div className="mt-2.5">
 
-            <p className="mb-1.5 text-[7px] font-bold uppercase tracking-[0.17em] text-[#3A4A78] sm:text-[8px]">
+            <p className="mb-1.5 text-[7px] font-medium uppercase tracking-[0.17em] text-[var(--portfolio-text-primary)] sm:text-[8px]">
               Technologies
             </p>
 
@@ -1370,14 +1351,14 @@ function ProjectModal({ project, onClose }) {
                 .map((technology) => (
                   <span
                     key={technology}
-                    className="max-w-full break-words rounded-full border border-[#D9CC9C] bg-white/40 px-2 py-0.5 text-[8px] font-semibold text-[#3A4A78] sm:px-2.5 sm:py-1 sm:text-[9px]"
+                    className="max-w-full break-words rounded-full border border-[var(--portfolio-border)] bg-white/40 px-2 py-0.5 text-[8px] font-semibold text-[var(--portfolio-text-primary)] sm:px-2.5 sm:py-1 sm:text-[9px]"
                   >
                     {technology}
                   </span>
                 ))}
 
               {project.technologies.length > 6 && (
-                <span className="rounded-full border border-[#D9CC9C] bg-white/40 px-2 py-0.5 text-[8px] font-semibold text-[#596A99]">
+                <span className="rounded-full border border-[var(--portfolio-border)] bg-white/40 px-2 py-0.5 text-[8px] font-semibold text-[var(--portfolio-text-secondary)]">
                   +{project.technologies.length - 6}
                 </span>
               )}
@@ -1397,7 +1378,7 @@ function ProjectModal({ project, onClose }) {
               href={project.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#3A4A78] px-3.5 py-1.5 text-[9px] font-bold text-white transition-all hover:bg-[#2F3D68] sm:px-4 sm:py-2 sm:text-[10px]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--portfolio-accent)] px-3.5 py-1.5 text-[9px] font-semibold text-white transition-all hover:bg-[var(--portfolio-accent-hover)] sm:px-4 sm:py-2 sm:text-[10px]"
             >
               <SiGithub className="h-3 w-3" />
               GitHub
@@ -1410,7 +1391,7 @@ function ProjectModal({ project, onClose }) {
                 href={project.live}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#3A4A78] px-3.5 py-1.5 text-[9px] font-bold text-[#3A4A78] transition-all hover:bg-[#3A4A78] hover:text-white sm:px-4 sm:py-2 sm:text-[10px]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--portfolio-text-primary)] px-3.5 py-1.5 text-[9px] font-semibold text-[var(--portfolio-text-primary)] transition-all hover:bg-[var(--portfolio-accent-hover)] hover:text-white sm:px-4 sm:py-2 sm:text-[10px]"
               >
                 Live Demo
               </a>
@@ -1421,7 +1402,7 @@ function ProjectModal({ project, onClose }) {
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full border border-[#3A4A78]/30 px-3.5 py-1.5 text-[9px] font-bold text-[#3A4A78] transition-all hover:bg-[#3A4A78] hover:text-white sm:px-4 sm:py-2 sm:text-[10px]"
+              className="rounded-full border border-[var(--portfolio-text-primary)]/30 px-3.5 py-1.5 text-[9px] font-semibold text-[var(--portfolio-text-primary)] transition-all hover:bg-[var(--portfolio-accent-hover)] hover:text-white sm:px-4 sm:py-2 sm:text-[10px]"
             >
               Close
             </button>
