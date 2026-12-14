@@ -1,0 +1,49 @@
+:root {
+  --motion-duration-reveal: 820ms;
+  --motion-duration-illumination: 7s;
+  --motion-ease-signature: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-parallax-y: 0px;
+}
+
+html {
+  scroll-behavior: auto;
+}
+
+.motion-illuminate.motion-illuminate {
+  background-image: linear-gradient(
+    105deg,
+    var(--portfolio-accent) 0%,
+    var(--portfolio-accent) 40%,
+    rgba(62, 140, 112, 0.72) 50%,
+    var(--portfolio-accent) 60%,
+    var(--portfolio-accent) 100%
+  );
+  background-size: 220% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: motion-text-illumination var(--motion-duration-illumination)
+    var(--motion-ease-signature) infinite;
+}
+
+@keyframes motion-text-illumination {
+  0%,
+  68%,
+  100% {
+    background-position: 100% 50%;
+  }
+
+  38% {
+    background-position: 0% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-illuminate.motion-illuminate {
+    animation: none;
+    background: none;
+    color: var(--portfolio-accent);
+    -webkit-text-fill-color: currentColor;
+  }
+}
