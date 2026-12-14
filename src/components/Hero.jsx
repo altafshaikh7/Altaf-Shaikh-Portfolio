@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import profileImage from "../assets/profile.jpg";
 import { useMotion } from "../hooks/useMotion";
 
 function Hero() {
   const [revealed, setRevealed] = useState(false);
+  const photoWrapRef = useRef(null);
   const { scrollTo } = useMotion();
 
   const FIRST_NAME = "Altaf";
@@ -13,6 +14,50 @@ function Hero() {
     const timer = setTimeout(() => setRevealed(true), 60);
 
     return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    const header = document.querySelector("header");
+    const photoWrap = photoWrapRef.current;
+    if (!header || !photoWrap) return undefined;
+
+    const navbarClearance = 24;
+    const photoFloatLift = 16;
+
+    const updatePhotoOffset = () => {
+      const photoBounds = photoWrap.getBoundingClientRect();
+      const photoStyle = window.getComputedStyle(photoWrap);
+      const scale = Number.parseFloat(photoStyle.scale);
+      const effectiveScale = Number.isFinite(scale) && scale > 0 ? scale : 1;
+      const currentTop = Number.parseFloat(photoStyle.top) || 0;
+      const unscaledHeight = photoBounds.height / effectiveScale;
+      const layoutTop =
+        photoBounds.top +
+        window.scrollY -
+        currentTop -
+        (unscaledHeight - photoBounds.height) / 2;
+      const requiredTop =
+        header.getBoundingClientRect().height +
+        navbarClearance +
+        photoFloatLift;
+
+      photoWrap.style.setProperty(
+        "--hero-photo-top-offset",
+        `${Math.max(0, requiredTop - layoutTop)}px`
+      );
+    };
+
+    updatePhotoOffset();
+
+    const resizeObserver = new ResizeObserver(updatePhotoOffset);
+    resizeObserver.observe(header);
+    resizeObserver.observe(photoWrap);
+    window.addEventListener("resize", updatePhotoOffset);
+
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener("resize", updatePhotoOffset);
+    };
   }, []);
 
   const scrollToAbout = () => {
@@ -231,7 +276,10 @@ function Hero() {
             RIGHT PHOTO
         ================================================= */}
 
-        <div className="hero-photo-wrap relative flex justify-center lg:justify-end">
+        <div
+          ref={photoWrapRef}
+          className="hero-photo-wrap relative flex justify-center lg:justify-end"
+        >
           <div className="hero-photo-glow pointer-events-none absolute inset-0 flex items-center justify-center lg:justify-end">
             <div className="h-[340px] w-[340px] rounded-full bg-[var(--portfolio-text-secondary)]/25 blur-[90px] sm:h-[420px] sm:w-[420px] lg:h-[480px] lg:w-[480px]" />
           </div>
@@ -545,6 +593,7 @@ function Hero() {
         }
 
         .hero-photo-wrap {
+          top: var(--hero-photo-top-offset, 0px);
           opacity: 0;
           translate: 40px 0;
           scale: 0.94;
