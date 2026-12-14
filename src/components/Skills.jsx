@@ -1,2436 +1,1176 @@
 import { useEffect, useRef, useState } from "react";
-
 import {
-  SiPython,
-  SiTensorflow,
-  SiReact,
-  SiJavascript,
-  SiTypescript,
-  SiHtml5,
-  SiTailwindcss,
-  SiNodedotjs,
-  SiExpress,
-  SiMongodb,
-  SiGit,
-  SiGithub,
-  SiFigma,
-  SiNextdotjs,
-  SiPostgresql,
-} from "react-icons/si";
-import { FaAws } from "react-icons/fa";
+  AnimatePresence,
+  motion,
+  useAnimationFrame,
+  useInView,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useVelocity,
+} from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
 
-const skills = [
+const skillCategories = [
   {
-    name: "React.js",
-    icon: SiReact,
-    symbol: "",
-    size: "large",
-    x: 2,
-    y: 7,
-    delay: "0s",
-    duration: "5s",
+    id: "frontend",
+    name: "Frontend",
+    title: "Interfaces with intention.",
+    description:
+      "Building responsive, accessible interfaces with a focus on clarity, performance, and detail.",
+    skills: [
+      { name: "React.js", logo: "react" },
+      { name: "Next.js", logo: "nextjs" },
+      { name: "JavaScript", logo: "javascript" },
+      { name: "TypeScript", logo: "typescript" },
+      { name: "HTML5", logo: "html5" },
+      { name: "CSS3", logo: "css3" },
+      { name: "Tailwind CSS", logo: "tailwindcss" },
+      { name: "Bootstrap", logo: "bootstrap" },
+      { name: "Vite", logo: "vite" },
+    ],
   },
   {
-    name: "JavaScript",
-    icon: SiJavascript,
-    symbol: "",
-    size: "medium",
-    x: 19,
-    y: 3,
-    delay: "-1.5s",
-    duration: "6s",
+    id: "backend",
+    name: "Backend & APIs",
+    title: "Reliable systems, end to end.",
+    description:
+      "Connecting polished products to dependable services, APIs, and real-time application logic.",
+    skills: [
+      { name: "Node.js", logo: "nodejs" },
+      { name: "Express.js", logo: "express" },
+      { name: "Python", logo: "python" },
+      { name: "FastAPI", logo: "fastapi" },
+      { name: "REST APIs" },
+      { name: "Socket.IO", logo: "socketio" },
+    ],
   },
   {
-    name: "Python",
-    icon: SiPython,
-    symbol: "",
-    size: "large",
-    x: 36,
-    y: 8,
-    delay: "-2s",
-    duration: "5.5s",
+    id: "ai",
+    name: "AI & Machine Learning",
+    title: "Practical intelligence, thoughtfully applied.",
+    description:
+      "Exploring modern machine-learning tools and using them to build useful, human-centered experiences.",
+    skills: [
+      { name: "TensorFlow", logo: "tensorflow" },
+      { name: "PyTorch", logo: "pytorch" },
+      { name: "Hugging Face", logo: "huggingface" },
+      { name: "LangChain" },
+      { name: "NumPy", logo: "numpy" },
+      { name: "Pandas", logo: "pandas" },
+    ],
   },
   {
-    name: "TypeScript",
-    icon: SiTypescript,
-    symbol: "",
-    size: "medium",
-    x: 53,
-    y: 4,
-    delay: "-3s",
-    duration: "6.5s",
+    id: "data",
+    name: "Data & Storage",
+    title: "Structured data. Useful outcomes.",
+    description:
+      "Working with relational, document, and managed data services to keep application information useful and dependable.",
+    skills: [
+      { name: "MongoDB", logo: "mongodb" },
+      { name: "PostgreSQL", logo: "postgresql" },
+      { name: "Supabase", logo: "supabase" },
+      { name: "SQL" },
+      { name: "Amazon S3" },
+    ],
   },
   {
-    name: "CSS",
-    icon: null,
-    symbol: "CSS",
-    size: "small",
-    x: 70,
-    y: 8,
-    delay: "-2.5s",
-    duration: "5.8s",
+    id: "realtime",
+    name: "Real-time Systems",
+    title: "Experiences that move together.",
+    description:
+      "Exploring low-latency communication and collaborative state for responsive multi-user applications.",
+    skills: [{ name: "WebRTC" }, { name: "Yjs" }],
   },
   {
-    name: "Next.js",
-    icon: SiNextdotjs,
-    symbol: "",
-    size: "medium",
-    x: 87,
-    y: 7,
-    delay: "-1.7s",
-    duration: "5.8s",
-  },
-
-  {
-    name: "HTML5",
-    icon: SiHtml5,
-    symbol: "",
-    size: "small",
-    x: 2,
-    y: 31,
-    delay: "-1s",
-    duration: "6s",
+    id: "cloud",
+    name: "Cloud & Deployment",
+    title: "From local build to live product.",
+    description:
+      "Shipping and operating applications with cloud infrastructure, containers, and modern deployment platforms.",
+    skills: [
+      { name: "Amazon Web Services", logo: "amazonwebservices" },
+      { name: "Amazon S3" },
+      { name: "Docker", logo: "docker" },
+      { name: "Vercel", logo: "vercel" },
+    ],
   },
   {
-    name: "Tailwind CSS",
-    icon: SiTailwindcss,
-    symbol: "",
-    size: "medium",
-    x: 19,
-    y: 29,
-    delay: "-2.5s",
-    duration: "5.5s",
-  },
-  {
-    name: "Bootstrap",
-    icon: null,
-    symbol: "B",
-    size: "small",
-    x: 36,
-    y: 31,
-    delay: "-1.5s",
-    duration: "6s",
-  },
-  {
-    name: "Node.js",
-    icon: SiNodedotjs,
-    symbol: "",
-    size: "medium",
-    x: 53,
-    y: 29,
-    delay: "-2s",
-    duration: "6s",
-  },
-  {
-    name: "Express.js",
-    icon: SiExpress,
-    symbol: "",
-    size: "small",
-    x: 70,
-    y: 31,
-    delay: "-3.5s",
-    duration: "5s",
-  },
-  {
-    name: "MongoDB",
-    icon: SiMongodb,
-    symbol: "",
-    size: "medium",
-    x: 87,
-    y: 29,
-    delay: "-2.5s",
-    duration: "5.5s",
-  },
-
-  {
-    name: "TensorFlow",
-    icon: SiTensorflow,
-    symbol: "",
-    size: "medium",
-    x: 2,
-    y: 54,
-    delay: "-2.5s",
-    duration: "5.5s",
-  },
-  {
-    name: "NumPy",
-    icon: null,
-    symbol: "NP",
-    size: "small",
-    x: 19,
-    y: 53,
-    delay: "-1.8s",
-    duration: "6.2s",
-  },
-  {
-    name: "Pandas",
-    icon: null,
-    symbol: "PD",
-    size: "small",
-    x: 36,
-    y: 54,
-    delay: "-3.2s",
-    duration: "5.6s",
-  },
-  {
-    name: "LangChain",
-    icon: null,
-    symbol: "LC",
-    size: "medium",
-    x: 53,
-    y: 53,
-    delay: "-2.2s",
-    duration: "6.2s",
-  },
-  {
-    name: "Java",
-    icon: null,
-    symbol: "J",
-    size: "medium",
-    x: 70,
-    y: 53,
-    delay: "-1.2s",
-    duration: "6s",
-  },
-  {
-    name: "SQL",
-    icon: null,
-    symbol: "SQL",
-    size: "small",
-    x: 87,
-    y: 53,
-    delay: "-2.4s",
-    duration: "5.8s",
-  },
-
-  {
-    name: "Git",
-    icon: SiGit,
-    symbol: "",
-    size: "small",
-    x: 2,
-    y: 78,
-    delay: "-1s",
-    duration: "6.5s",
-  },
-  {
-    name: "GitHub",
-    icon: SiGithub,
-    symbol: "",
-    size: "small",
-    x: 19,
-    y: 77,
-    delay: "-3s",
-    duration: "5.5s",
-  },
-  {
-    name: "Figma",
-    icon: SiFigma,
-    symbol: "",
-    size: "small",
-    x: 36,
-    y: 78,
-    delay: "-2s",
-    duration: "6s",
-  },
-  {
-    name: "Data Structures & Algorithms",
-    icon: null,
-    symbol: "DSA",
-    size: "large",
-    x: 53,
-    y: 76,
-    delay: "-2.8s",
-    duration: "6.5s",
-  },
-  {
-    name: "PostgreSQL",
-    icon: SiPostgresql,
-    symbol: "",
-    size: "medium",
-    x: 70,
-    y: 77,
-    delay: "-2.1s",
-    duration: "5.7s",
-  },
-  {
-    name: "AWS",
-    icon: FaAws,
-    symbol: "",
-    size: "medium",
-    x: 87,
-    y: 77,
-    delay: "-3s",
-    duration: "6s",
+    id: "tools",
+    name: "Developer Tools",
+    title: "A considered engineering workflow.",
+    description:
+      "Using proven tools for version control, testing, interface design, and everyday problem solving.",
+    skills: [
+      { name: "Git", logo: "git" },
+      { name: "GitHub", logo: "github" },
+      { name: "pytest", logo: "pytest" },
+      { name: "Figma", logo: "figma" },
+      { name: "Data Structures & Algorithms" },
+    ],
   },
 ];
 
-function Skills() {
-  const sectionRef = useRef(null);
+const marqueeLogos = Array.from(
+  new Map(
+    skillCategories
+      .flatMap((category) => category.skills)
+      .filter((skill) => skill.logo)
+      .map((skill) => [skill.logo, skill]),
+  ).values(),
+);
 
-  const [mouse, setMouse] = useState({
-    x: 0.5,
-    y: 0.5,
-    active: false,
+const drawPath = (reducedMotion, delay = 0) =>
+  reducedMotion
+    ? {}
+    : {
+        initial: { opacity: 0, pathLength: 0 },
+        animate: { opacity: 1, pathLength: 1 },
+        transition: { duration: 0.8, delay, ease: "easeOut" },
+      };
+
+function CategoryIllustration({ category, reducedMotion }) {
+  const nodeAnimation = (delay = 0) =>
+    reducedMotion
+      ? {}
+      : {
+          initial: { opacity: 0, scale: 0.65 },
+          animate: { opacity: 1, scale: 1 },
+          transition: { duration: 0.45, delay, ease: "easeOut" },
+        };
+
+  return (
+    <svg
+      className="engineering-illustration"
+      viewBox="0 0 320 220"
+      role="img"
+      aria-label={`${category.name} illustration`}
+      fill="none"
+    >
+      <rect
+        x="16"
+        y="16"
+        width="288"
+        height="188"
+        rx="18"
+        fill="#E8EEE8"
+      />
+      {category.id === "frontend" && (
+        <g>
+          <rect
+            x="65"
+            y="43"
+            width="190"
+            height="134"
+            rx="12"
+            fill="#FFFFFF"
+            stroke="#D5D8D1"
+            strokeWidth="2"
+          />
+          <path
+            d="M66 70H254"
+            stroke="#D5D8D1"
+            strokeWidth="2"
+          />
+          <circle cx="82" cy="57" r="4" fill="#3E8C70" />
+          <circle cx="96" cy="57" r="4" fill="#DAE3DB" />
+          <circle cx="110" cy="57" r="4" fill="#DAE3DB" />
+          <motion.rect
+            x="84"
+            y="89"
+            width="72"
+            height="69"
+            rx="8"
+            fill="#DAE3DB"
+            {...nodeAnimation(0.1)}
+          />
+          <motion.path
+            d="M171 92H231M171 106H222M171 120H232"
+            stroke="#173C37"
+            strokeWidth="5"
+            strokeLinecap="round"
+            {...drawPath(reducedMotion, 0.2)}
+          />
+          <motion.path
+            d="M171 145H209"
+            stroke="#3E8C70"
+            strokeWidth="8"
+            strokeLinecap="round"
+            {...drawPath(reducedMotion, 0.35)}
+          />
+        </g>
+      )}
+      {category.id === "backend" && (
+        <g>
+          {[0, 1, 2].map((index) => (
+            <motion.g
+              key={index}
+              {...nodeAnimation(index * 0.12)}
+            >
+              <rect
+                x="78"
+                y={51 + index * 45}
+                width="164"
+                height="34"
+                rx="8"
+                fill="#FFFFFF"
+                stroke="#D5D8D1"
+                strokeWidth="2"
+              />
+              <circle
+                cx="99"
+                cy={68 + index * 45}
+                r="5"
+                fill="#3E8C70"
+              />
+              <path
+                d={`M116 ${68 + index * 45}H203`}
+                stroke="#173C37"
+                strokeWidth="5"
+                strokeLinecap="round"
+              />
+              <circle
+                cx="222"
+                cy={68 + index * 45}
+                r="4"
+                fill="#DAE3DB"
+              />
+            </motion.g>
+          ))}
+          <motion.path
+            d="M160 35V50M160 170V185"
+            stroke="#3E8C70"
+            strokeWidth="3"
+            strokeLinecap="round"
+            {...drawPath(reducedMotion, 0.2)}
+          />
+        </g>
+      )}
+      {category.id === "ai" && (
+        <g>
+          <motion.path
+            d="M91 76L146 111L218 68M91 76L112 151L185 153L218 68M146 111L185 153"
+            stroke="#9CB3A5"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            {...drawPath(reducedMotion, 0.1)}
+          />
+          {[
+            [91, 76],
+            [146, 111],
+            [218, 68],
+            [112, 151],
+            [185, 153],
+          ].map(([cx, cy], index) => (
+            <motion.circle
+              key={`${cx}-${cy}`}
+              cx={cx}
+              cy={cy}
+              r={index === 1 ? 14 : 11}
+              fill={index === 1 ? "#173C37" : "#3E8C70"}
+              stroke="#FFFFFF"
+              strokeWidth="4"
+              {...nodeAnimation(index * 0.1)}
+            />
+          ))}
+          <motion.circle
+            cx="146"
+            cy="111"
+            r="4"
+            fill="#FFFFFF"
+            {...nodeAnimation(0.25)}
+          />
+        </g>
+      )}
+      {category.id === "data" && (
+        <g>
+          {[0, 1, 2].map((index) => (
+            <motion.g
+              key={index}
+              {...nodeAnimation(index * 0.13)}
+            >
+              <path
+                d={`M${89 + index * 70} ${75 - index * 8}C${89 + index * 70} ${65 - index * 8} ${139 + index * 70} ${65 - index * 8} ${139 + index * 70} ${75 - index * 8}V${137 - index * 8}C${139 + index * 70} ${147 - index * 8} ${89 + index * 70} ${147 - index * 8} ${89 + index * 70} ${137 - index * 8}V${75 - index * 8}Z`}
+                fill={index === 1 ? "#173C37" : "#FFFFFF"}
+                stroke={index === 1 ? "#173C37" : "#3E8C70"}
+                strokeWidth="3"
+              />
+              <ellipse
+                cx={114 + index * 70}
+                cy={75 - index * 8}
+                rx="25"
+                ry="8"
+                fill={index === 1 ? "#3E8C70" : "#DAE3DB"}
+                stroke={index === 1 ? "#173C37" : "#3E8C70"}
+                strokeWidth="3"
+              />
+            </motion.g>
+          ))}
+        </g>
+      )}
+      {category.id === "realtime" && (
+        <g>
+          <motion.path
+            d="M81 111H115L130 82L151 145L171 99L185 111H239"
+            stroke="#173C37"
+            strokeWidth="5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            {...drawPath(reducedMotion, 0.1)}
+          />
+          <motion.path
+            d="M89 64L147 111L222 63M89 159L147 111L222 160"
+            stroke="#9CB3A5"
+            strokeWidth="2"
+            strokeDasharray="5 7"
+            {...drawPath(reducedMotion, 0.25)}
+          />
+          {[
+            [89, 64],
+            [222, 63],
+            [89, 159],
+            [222, 160],
+          ].map(([cx, cy], index) => (
+            <motion.circle
+              key={`${cx}-${cy}`}
+              cx={cx}
+              cy={cy}
+              r="9"
+              fill="#3E8C70"
+              stroke="#FFFFFF"
+              strokeWidth="4"
+              {...nodeAnimation(index * 0.08)}
+            />
+          ))}
+          <motion.circle
+            cx="147"
+            cy="111"
+            r="13"
+            fill="#173C37"
+            stroke="#FFFFFF"
+            strokeWidth="4"
+            {...nodeAnimation(0.18)}
+          />
+        </g>
+      )}
+      {category.id === "cloud" && (
+        <g>
+          <motion.path
+            d="M112 140H211C229 140 241 128 241 113C241 98 229 87 213 87C210 65 192 50 170 50C150 50 134 63 129 82C112 78 97 91 97 108C97 126 102 140 112 140Z"
+            fill="#FFFFFF"
+            stroke="#173C37"
+            strokeWidth="4"
+            strokeLinejoin="round"
+            {...drawPath(reducedMotion, 0.1)}
+          />
+          <motion.path
+            d="M160 94V146M141 127L160 146L179 127"
+            stroke="#3E8C70"
+            strokeWidth="5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            {...drawPath(reducedMotion, 0.28)}
+          />
+          <motion.path
+            d="M122 163H198"
+            stroke="#9CB3A5"
+            strokeWidth="5"
+            strokeLinecap="round"
+            {...drawPath(reducedMotion, 0.4)}
+          />
+        </g>
+      )}
+      {category.id === "tools" && (
+        <g>
+          <motion.path
+            d="M105 67L160 111L217 67M105 153L160 111L217 153"
+            stroke="#9CB3A5"
+            strokeWidth="3"
+            strokeLinecap="round"
+            {...drawPath(reducedMotion, 0.1)}
+          />
+          {[
+            [105, 67],
+            [217, 67],
+            [105, 153],
+            [217, 153],
+          ].map(([cx, cy], index) => (
+            <motion.rect
+              key={`${cx}-${cy}`}
+              x={cx - 14}
+              y={cy - 14}
+              width="28"
+              height="28"
+              rx="8"
+              fill={index === 1 ? "#173C37" : "#FFFFFF"}
+              stroke="#3E8C70"
+              strokeWidth="3"
+              {...nodeAnimation(index * 0.1)}
+            />
+          ))}
+          <motion.circle
+            cx="160"
+            cy="111"
+            r="22"
+            fill="#3E8C70"
+            stroke="#FFFFFF"
+            strokeWidth="5"
+            {...nodeAnimation(0.18)}
+          />
+          <motion.path
+            d="M151 111L157 117L169 104"
+            stroke="#FFFFFF"
+            strokeWidth="4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            {...drawPath(reducedMotion, 0.4)}
+          />
+        </g>
+      )}
+    </svg>
+  );
+}
+
+function Skills() {
+  const [activeCategory, setActiveCategory] = useState(
+    skillCategories[0].id,
+  );
+  const tabRefs = useRef([]);
+  const marqueeRef = useRef(null);
+  const trackRef = useRef(null);
+  const loopWidth = useRef(0);
+  const pointerInsideMarquee = useRef(false);
+  const marqueeX = useMotionValue(0);
+  const reducedMotion = useReducedMotion();
+  const isInView = useInView(marqueeRef, { margin: "80px 0px" });
+  const { scrollY } = useScroll();
+  const scrollVelocity = useVelocity(scrollY);
+  const category =
+    skillCategories.find((item) => item.id === activeCategory) ??
+    skillCategories[0];
+  const shouldAnimate = !reducedMotion && isInView;
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return undefined;
+
+    const measure = () => {
+      const firstSet = track.firstElementChild;
+      if (firstSet) {
+        loopWidth.current = firstSet.getBoundingClientRect().width;
+      }
+    };
+
+    measure();
+    const resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(track);
+
+    return () => resizeObserver.disconnect();
+  }, []);
+
+  useAnimationFrame((_, delta) => {
+    if (
+      !shouldAnimate ||
+      pointerInsideMarquee.current ||
+      loopWidth.current === 0
+    ) {
+      return;
+    }
+
+    const velocityBoost = Math.min(
+      Math.abs(scrollVelocity.getVelocity()) * 0.06,
+      120,
+    );
+    const nextX =
+      marqueeX.get() - ((42 + velocityBoost) * delta) / 1000;
+    marqueeX.set(nextX <= -loopWidth.current ? nextX + loopWidth.current : nextX);
   });
 
-  /* =================================================
-     ENTRANCE ANIMATION TRIGGER
-  ================================================= */
+  const handleTabKeyDown = (event, index) => {
+    let nextIndex;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      nextIndex = (index + 1) % skillCategories.length;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      nextIndex =
+        (index - 1 + skillCategories.length) % skillCategories.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = skillCategories.length - 1;
+    } else {
+      return;
+    }
 
-  const [revealed, setRevealed] = useState(false);
-
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setRevealed(true);
-            observer.disconnect();
-          }
-        });
-      },
-      { threshold: 0.12 }
-    );
-
-    observer.observe(el);
-
-    return () => observer.disconnect();
-  }, []);
-
-  /* =================================================
-     CURSOR PUSH EFFECT (unchanged logic)
-  ================================================= */
-
-  useEffect(() => {
-    const handleMouseMove = (event) => {
-      const section = sectionRef.current;
-
-      if (!section) return;
-
-      const rect = section.getBoundingClientRect();
-
-      const cursorX = event.clientX - rect.left;
-      const cursorY = event.clientY - rect.top;
-
-      const normalizedX = cursorX / rect.width;
-      const normalizedY = cursorY / rect.height;
-
-      const inside =
-        cursorX >= 0 &&
-        cursorX <= rect.width &&
-        cursorY >= 0 &&
-        cursorY <= rect.height;
-
-      setMouse({
-        x: Math.max(0, Math.min(1, normalizedX)),
-        y: Math.max(0, Math.min(1, normalizedY)),
-        active: inside,
-      });
-    };
-
-    const handleMouseLeave = () => {
-      setMouse({
-        x: 0.5,
-        y: 0.5,
-        active: false,
-      });
-    };
-
-    window.addEventListener("mousemove", handleMouseMove);
-
-    sectionRef.current?.addEventListener(
-      "mouseleave",
-      handleMouseLeave
-    );
-
-    return () => {
-      window.removeEventListener(
-        "mousemove",
-        handleMouseMove
-      );
-
-      sectionRef.current?.removeEventListener(
-        "mouseleave",
-        handleMouseLeave
-      );
-    };
-  }, []);
+    event.preventDefault();
+    setActiveCategory(skillCategories[nextIndex].id);
+    tabRefs.current[nextIndex]?.focus();
+  };
 
   return (
     <section
+      className="engineering-gallery"
       id="skills"
-      ref={sectionRef}
-      className={`skills-section ${
-        revealed ? "is-revealed" : ""
-      }`}
+      aria-labelledby="engineering-gallery-title"
     >
-      <div className="skills-container">
-
-        {/* ============================
-            HEADER  (About.jsx style)
-        ============================ */}
-
-        <div className="skills-header">
-          <p className="skills-label">
-            <span
-              className="skills-label-line"
-              aria-hidden="true"
-            />
-            Skills
+      <div className="engineering-container">
+        <header className="engineering-heading">
+          <p className="engineering-eyebrow">
+            <span aria-hidden="true" />
+            Skills / Engineering Gallery
           </p>
+          <div className="engineering-heading-row">
+            <h2 id="engineering-gallery-title">
+              A considered
+              <br />
+              <span>technology stack.</span>
+            </h2>
+            <p className="engineering-intro">
+              A growing toolkit for designing, building, and shipping
+              thoughtful digital products.
+            </p>
+          </div>
+        </header>
 
-          <h2 className="skills-title">
-            <span className="skills-title-mask">
-              <span className="skills-title-line">
-                Technologies I
-              </span>
-            </span>
-
-            <span className="skills-title-mask">
-              <span className="skills-title-line skills-title-accent">
-                work with.
-              </span>
-            </span>
-          </h2>
+        <div
+          className="engineering-marquee"
+          ref={marqueeRef}
+          aria-label="Technology brand logos"
+          onMouseEnter={() => {
+            pointerInsideMarquee.current = true;
+          }}
+          onMouseLeave={() => {
+            pointerInsideMarquee.current = false;
+          }}
+        >
+          <div className="engineering-marquee-window">
+            <motion.div
+              className="engineering-marquee-track"
+              ref={trackRef}
+              style={{ x: marqueeX }}
+            >
+              {[0, 1].map((copy) => (
+                <ul
+                  className="engineering-marquee-set"
+                  key={copy}
+                  aria-hidden={copy === 1 ? "true" : undefined}
+                >
+                  {marqueeLogos.map((skill) => (
+                    <li
+                      className="engineering-marquee-logo"
+                      key={skill.logo}
+                    >
+                      <img
+                        src={`/skills/${skill.logo}.svg`}
+                        alt=""
+                        width="44"
+                        height="44"
+                        draggable="false"
+                      />
+                    </li>
+                  ))}
+                </ul>
+              ))}
+            </motion.div>
+          </div>
         </div>
 
-        {/* ============================
-            BUBBLE AREA
-        ============================ */}
-
-        <div className="skills-orbit">
-
-          {skills.map((skill, index) => {
-            const Icon = skill.icon;
-
-            const bubbleX = skill.x / 100;
-            const bubbleY = skill.y / 100;
-
-            const distanceX = mouse.x - bubbleX;
-            const distanceY = mouse.y - bubbleY;
-
-            const distance = Math.sqrt(
-              distanceX * distanceX +
-                distanceY * distanceY
-            );
-
-            const reactionRadius = 0.24;
-
-            const influence = Math.max(
-              0,
-              1 - distance / reactionRadius
-            );
-
-            const force = influence * influence;
-
-            const moveX = mouse.active
-              ? -distanceX * force * 210
-              : 0;
-
-            const moveY = mouse.active
-              ? -distanceY * force * 210
-              : 0;
-
-            return (
-              <div
-                key={`${skill.name}-${index}`}
-                className="skill-position"
-                style={{
-                  left: `${skill.x}%`,
-                  top: `${skill.y}%`,
-
-                  "--move-x": `${moveX}px`,
-                  "--move-y": `${moveY}px`,
-
-                  "--delay": skill.delay,
-                  "--duration": skill.duration,
-
-                  "--enter-delay":
-                    `${index * 0.045}s`,
-                }}
-              >
-                <div
-                  className={`skill-bubble ${skill.size}`}
+        <div className="engineering-gallery-layout">
+          <div
+            className="engineering-category-list"
+            role="tablist"
+            aria-label="Technology categories"
+            aria-orientation="vertical"
+          >
+            {skillCategories.map((item, index) => {
+              const isSelected = item.id === activeCategory;
+              return (
+                <button
+                  className={`engineering-category-tab${isSelected ? " is-active" : ""}`}
+                  id={`skill-tab-${item.id}`}
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  aria-controls="skill-panel"
+                  tabIndex={isSelected ? 0 : -1}
+                  ref={(element) => {
+                    tabRefs.current[index] = element;
+                  }}
+                  onClick={() => setActiveCategory(item.id)}
+                  onKeyDown={(event) => handleTabKeyDown(event, index)}
+                  onPointerMove={(event) => {
+                    const rect = event.currentTarget.getBoundingClientRect();
+                    const shiftX = (event.clientX - rect.left - rect.width / 2) * 0.035;
+                    const shiftY = (event.clientY - rect.top - rect.height / 2) * 0.035;
+                    event.currentTarget.style.setProperty(
+                      "--arrow-shift-x",
+                      `${shiftX}px`,
+                    );
+                    event.currentTarget.style.setProperty(
+                      "--arrow-shift-y",
+                      `${shiftY}px`,
+                    );
+                  }}
+                  onPointerLeave={(event) => {
+                    event.currentTarget.style.setProperty("--arrow-shift-x", "0px");
+                    event.currentTarget.style.setProperty("--arrow-shift-y", "0px");
+                  }}
                 >
-                  <div className="bubble-content">
+                  <span className="engineering-tab-number">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="engineering-tab-name">{item.name}</span>
+                  <ArrowUpRight
+                    className="engineering-tab-arrow"
+                    aria-hidden="true"
+                    size={17}
+                  />
+                </button>
+              );
+            })}
+          </div>
 
-                    {Icon ? (
-                      <Icon className="skill-icon" />
-                    ) : (
-                      <span
-                        className={`custom-icon ${
-                          skill.symbol === "DSA"
-                            ? "dsa-icon"
-                            : ""
-                        }`}
-                      >
-                        {skill.symbol}
-                      </span>
-                    )}
-
-                    <span className="skill-name">
-                      {skill.name}
-                    </span>
-
-                  </div>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.article
+              className="engineering-panel"
+              id="skill-panel"
+              key={category.id}
+              role="tabpanel"
+              aria-labelledby={`skill-tab-${category.id}`}
+              tabIndex={0}
+              initial={
+                reducedMotion
+                  ? false
+                  : { opacity: 0, y: 14, clipPath: "inset(5% 0 0 0)" }
+              }
+              animate={{
+                opacity: 1,
+                y: 0,
+                clipPath: "inset(0% 0 0 0)",
+              }}
+              exit={
+                reducedMotion
+                  ? { opacity: 1 }
+                  : { opacity: 0, y: -8, clipPath: "inset(0 0 5% 0)" }
+              }
+              transition={{
+                duration: reducedMotion ? 0 : 0.42,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              onPointerMove={(event) => {
+                const rect = event.currentTarget.getBoundingClientRect();
+                event.currentTarget.style.setProperty(
+                  "--spotlight-x",
+                  `${event.clientX - rect.left}px`,
+                );
+                event.currentTarget.style.setProperty(
+                  "--spotlight-y",
+                  `${event.clientY - rect.top}px`,
+                );
+              }}
+            >
+              <div className="engineering-panel-top">
+                <div className="engineering-panel-copy">
+                  <p className="engineering-panel-kicker">
+                    Capability / {String(skillCategories.indexOf(category) + 1).padStart(2, "0")}
+                  </p>
+                  <h3>{category.title}</h3>
+                  <p className="engineering-panel-description">
+                    {category.description}
+                  </p>
+                </div>
+                <div className="engineering-illustration-wrap" aria-hidden="true">
+                  <CategoryIllustration
+                    category={category}
+                    reducedMotion={Boolean(reducedMotion)}
+                  />
                 </div>
               </div>
-            );
-          })}
 
+              <div className="engineering-panel-bottom">
+                <div className="engineering-skill-heading">
+                  <span>Selected technologies</span>
+                  <span>{String(category.skills.length).padStart(2, "0")}</span>
+                </div>
+                <ul className="engineering-skill-grid">
+                  {category.skills.map((skill, index) => (
+                    <motion.li
+                      className="engineering-skill-item"
+                      key={skill.name}
+                      initial={
+                        reducedMotion ? false : { opacity: 0, y: 8 }
+                      }
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{
+                        duration: reducedMotion ? 0 : 0.32,
+                        delay: reducedMotion ? 0 : index * 0.045,
+                      }}
+                    >
+                      {skill.logo && (
+                        <img
+                          className="engineering-skill-logo"
+                          src={`/skills/${skill.logo}.svg`}
+                          alt=""
+                          width="28"
+                          height="28"
+                          loading="lazy"
+                        />
+                      )}
+                      <span>{skill.name}</span>
+                    </motion.li>
+                  ))}
+                </ul>
+              </div>
+            </motion.article>
+          </AnimatePresence>
         </div>
 
-        {/* ============================
-            BOTTOM TEXT
-        ============================ */}
-
-        <div className="skills-bottom">
-          <p>
-            I continuously learn and experiment
-            with new technologies to build
-            AI-powered and full-stack applications.
-          </p>
-        </div>
-
+        <p className="engineering-footnote">
+          I continuously learn and experiment with new technologies to build
+          AI-powered and full-stack applications.
+        </p>
       </div>
 
-      {/* =================================================
-          CSS
-      ================================================= */}
-
       <style>{`
-
-        /* ===============================================
-           SECTION
-        =============================================== */
-
-        .skills-section {
+        .engineering-gallery {
+          --gallery-paper: var(--portfolio-background, #F5F5F0);
+          --gallery-surface: var(--portfolio-surface, #FFFFFF);
+          --gallery-accent: var(--portfolio-accent, #173C37);
+          --gallery-ink: var(--portfolio-text-primary, #171C22);
+          --gallery-secondary: var(--portfolio-text-secondary, #53625C);
+          --gallery-border: var(--portfolio-border, #D5D8D1);
+          --gallery-status: var(--portfolio-status, #3E8C70);
+          --gallery-sage: var(--portfolio-background-secondary, #DAE3DB);
+          --gallery-subtle: var(--portfolio-accent-subtle, #E8EEE8);
           width: 100%;
-          min-height: 100vh;
-
           overflow: hidden;
-
-          background: #F0E4B8;
-
-          padding:
-            100px
-            40px
-            120px;
+          padding: clamp(76px, 9vw, 124px) clamp(20px, 4vw, 56px) clamp(88px, 10vw, 132px);
+          background: var(--gallery-paper);
+          color: var(--gallery-ink);
         }
 
-        .skills-container {
+        .engineering-container {
           width: 100%;
-          max-width: 1200px;
-
+          max-width: 1240px;
           margin: 0 auto;
         }
 
-
-        /* ===============================================
-           HEADER  — About.jsx style
-           (label with line + masked line reveal
-            + gradient shimmer on accent line)
-        =============================================== */
-
-        .skills-header {
-          max-width: 700px;
-
-          margin-bottom: 55px;
+        .engineering-heading {
+          margin-bottom: clamp(34px, 5vw, 58px);
         }
 
-        .skills-label {
+        .engineering-eyebrow {
           display: flex;
-
           align-items: center;
-
           gap: 12px;
-
-          margin:
-            0
-            0
-            15px;
-
-          color: #596A99;
-
-          font-size: 13px;
-
-          font-weight: 700;
-
-          letter-spacing:
-            0.25em;
-
-          text-transform:
-            uppercase;
-
-          opacity: 0;
-
-          translate:
-            -18px
-            0;
-
-          transition:
-            opacity
-            0.8s
-            cubic-bezier(
-              0.22,
-              1,
-              0.36,
-              1
-            )
-            0.1s,
-
-            translate
-            0.8s
-            cubic-bezier(
-              0.22,
-              1,
-              0.36,
-              1
-            )
-            0.1s;
+          margin: 0 0 17px;
+          color: var(--gallery-secondary);
+          font-size: 12px;
+          font-weight: 500;
+          letter-spacing: 0.2em;
+          line-height: 1.5;
+          text-transform: uppercase;
         }
 
-        .is-revealed .skills-label {
-          opacity: 1;
-          translate: 0 0;
-        }
-
-        .skills-label-line {
-          display: inline-block;
-
-          width: 32px;
+        .engineering-eyebrow span {
+          width: 30px;
           height: 1px;
-
-          background:
-            rgba(
-              89,
-              106,
-              153,
-              0.6
-            );
-
-          transform-origin:
-            left center;
-
-          scale: 0 1;
-
-          transition:
-            scale
-            0.8s
-            cubic-bezier(
-              0.22,
-              1,
-              0.36,
-              1
-            )
-            0.25s;
+          background: var(--gallery-status);
         }
 
-        .is-revealed .skills-label-line {
-          scale: 1 1;
-        }
-
-        .skills-title {
-          margin: 0;
-
-          color: #3A4A78;
-
-          font-size:
-            clamp(
-              42px,
-              6vw,
-              72px
-            );
-
-          line-height: 1.05;
-
-          font-weight: 900;
-
-          letter-spacing:
-            -0.045em;
-        }
-
-        .skills-title-mask {
-          display: block;
-
-          overflow: hidden;
-
-          padding-bottom:
-            0.12em;
-
-          margin-bottom:
-            -0.12em;
-        }
-
-        .skills-title-line {
-          display: inline-block;
-
-          translate:
-            0
-            115%;
-
-          transition:
-            translate
-            0.95s
-            cubic-bezier(
-              0.22,
-              1,
-              0.36,
-              1
-            );
-        }
-
-        .skills-title-mask:nth-child(1)
-        .skills-title-line {
-          transition-delay:
-            0.15s;
-        }
-
-        .skills-title-mask:nth-child(2)
-        .skills-title-line {
-          transition-delay:
-            0.28s;
-        }
-
-        .is-revealed
-        .skills-title-line {
-          translate: 0 0;
-        }
-
-        .skills-title-accent {
-          color: #596A99;
-
-          background-image:
-            linear-gradient(
-              100deg,
-
-              #596A99 0%,
-              #596A99 40%,
-
-              #3A4A78 50%,
-
-              #596A99 60%,
-              #596A99 100%
-            );
-
-          background-size:
-            200% 100%;
-
-          background-position:
-            0% 50%;
-
-          -webkit-background-clip:
-            text;
-
-          background-clip:
-            text;
-
-          -webkit-text-fill-color:
-            transparent;
-        }
-
-        .is-revealed
-        .skills-title-accent {
-          animation:
-            titleShimmer
-            9s
-            linear
-            1.2s
-            infinite;
-        }
-
-        @keyframes titleShimmer {
-
-          from {
-            background-position:
-              0% 50%;
-          }
-
-          to {
-            background-position:
-              200% 50%;
-          }
-        }
-
-
-        /* ===============================================
-           BUBBLE AREA
-        =============================================== */
-
-        .skills-orbit {
-          position: relative;
-
-          width: 100%;
-
-          max-width: 1150px;
-
-          height: 650px;
-
-          margin: 0 auto;
-        }
-
-
-        /* ===============================================
-           BUBBLE POSITION
-        =============================================== */
-
-        .skill-position {
-          position: absolute;
-
-          transform:
-            translate3d(
-              var(--move-x),
-              var(--move-y),
-              0
-            );
-
-          opacity: 0;
-
-          scale: 0.4;
-
-          transition:
-            transform
-            0.12s
-            cubic-bezier(
-              0.22,
-              1,
-              0.36,
-              1
-            ),
-
-            opacity
-            0.85s
-            cubic-bezier(
-              0.22,
-              1,
-              0.36,
-              1
-            )
-            var(--enter-delay, 0s),
-
-            scale
-            0.9s
-            cubic-bezier(
-              0.34,
-              1.56,
-              0.64,
-              1
-            )
-            var(--enter-delay, 0s);
-
-          z-index: 2;
-
-          will-change:
-            transform,
-            opacity,
-            scale;
-        }
-
-        .is-revealed .skill-position {
-          opacity: 1;
-          scale: 1;
-        }
-
-
-        /* ===============================================
-           3D BUBBLE
-        =============================================== */
-
-        .skill-bubble {
-          position: relative;
-
+        .engineering-heading-row {
           display: flex;
+          align-items: flex-end;
+          justify-content: space-between;
+          gap: 32px;
+        }
 
+        .engineering-heading h2 {
+          margin: 0;
+          color: var(--gallery-ink);
+          font-size: clamp(42px, 6vw, 76px);
+          font-weight: 700;
+          letter-spacing: -0.065em;
+          line-height: 0.98;
+        }
+
+        .engineering-heading h2 span {
+          color: var(--gallery-accent);
+        }
+
+        .engineering-intro {
+          max-width: 310px;
+          margin: 0 0 7px;
+          color: var(--gallery-secondary);
+          font-size: 15px;
+          line-height: 1.75;
+        }
+
+        .engineering-marquee {
+          width: 100%;
+          margin: 0 0 clamp(35px, 5vw, 58px);
+          padding: 8px 0;
+          overflow: hidden;
+          background: transparent;
+        }
+
+        .engineering-marquee-window {
+          width: 100%;
+          min-width: 0;
+          overflow: hidden;
+          background: transparent;
+        }
+
+        .engineering-marquee-track {
+          display: flex;
+          width: max-content;
+          will-change: transform;
+        }
+
+        .engineering-marquee-set {
+          display: flex;
+          flex: 0 0 auto;
           align-items: center;
+          gap: clamp(28px, 4vw, 52px);
+          margin: 0;
+          padding: 12px clamp(26px, 4vw, 54px) 12px 20px;
+          list-style: none;
+        }
 
-          justify-content: center;
+        .engineering-marquee-logo {
+          display: grid;
+          flex: 0 0 44px;
+          width: 44px;
+          height: 44px;
+          place-items: center;
+        }
 
-          border-radius: 50%;
+        .engineering-marquee-logo img {
+          display: block;
+          width: 42px;
+          height: 42px;
+          object-fit: contain;
+          user-select: none;
+        }
 
+        .engineering-category-tab:focus-visible,
+        .engineering-panel:focus-visible {
+          outline: 3px solid var(--gallery-status);
+          outline-offset: 3px;
+        }
+
+        .engineering-gallery-layout {
+          display: grid;
+          grid-template-columns: minmax(220px, 0.72fr) minmax(0, 1.8fr);
+          align-items: stretch;
+          gap: 20px;
+        }
+
+        .engineering-category-list {
+          display: flex;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 4px;
+          padding: 7px 0;
+        }
+
+        .engineering-category-tab {
+          position: relative;
+          display: grid;
+          grid-template-columns: 35px minmax(0, 1fr) 22px;
+          align-items: center;
+          gap: 10px;
+          min-height: 56px;
+          padding: 0 15px;
+          border: 0;
+          border-bottom: 1px solid var(--gallery-border);
+          background: transparent;
+          color: var(--gallery-secondary);
+          text-align: left;
+          cursor: pointer;
+          transition: color 180ms ease, background-color 180ms ease;
+        }
+
+        .engineering-category-tab:hover,
+        .engineering-category-tab.is-active {
+          color: var(--gallery-accent);
+        }
+
+        .engineering-category-tab.is-active {
+          background: rgba(232, 238, 232, 0.7);
+        }
+
+        .engineering-tab-number {
+          color: var(--gallery-status);
+          font-size: 11px;
+          font-variant-numeric: tabular-nums;
+          letter-spacing: 0.08em;
+        }
+
+        .engineering-tab-name {
+          font-size: 14px;
+          font-weight: 500;
+          line-height: 1.35;
+        }
+
+        .engineering-tab-arrow {
+          justify-self: end;
+          transform: translate(var(--arrow-shift-x, 0), var(--arrow-shift-y, 0));
+          transition: transform 160ms ease;
+        }
+
+        .engineering-category-tab.is-active .engineering-tab-arrow {
+          color: var(--gallery-status);
+        }
+
+        .engineering-panel {
+          position: relative;
+          min-width: 0;
+          padding: clamp(24px, 3.2vw, 42px);
+          overflow: hidden;
+          border: 1px solid var(--gallery-border);
+          border-radius: 16px;
           background:
             radial-gradient(
-              circle at 29% 22%,
-
-              rgba(
-                255,
-                255,
-                255,
-                0.99
-              )
-              0%,
-
-              rgba(
-                255,
-                255,
-                255,
-                0.88
-              )
-              7%,
-
-              rgba(
-                247,
-                239,
-                211,
-                0.98
-              )
-              24%,
-
-              rgba(
-                224,
-                211,
-                169,
-                0.98
-              )
-              55%,
-
-              rgba(
-                177,
-                163,
-                117,
-                1
-              )
-              100%
-            );
-
-          border:
-            1px solid
-            rgba(
-              255,
-              255,
-              255,
-              0.85
-            );
-
-          box-shadow:
-
-            inset
-            -22px
-            -28px
-            38px
-            rgba(
-              58,
-              74,
-              120,
-              0.23
+              360px circle at var(--spotlight-x, 100%) var(--spotlight-y, 0%),
+              rgba(62, 140, 112, 0.08),
+              transparent 72%
             ),
-
-            inset
-            14px
-            14px
-            28px
-            rgba(
-              255,
-              255,
-              255,
-              0.88
-            ),
-
-            0
-            15px
-            28px
-            rgba(
-              58,
-              74,
-              120,
-              0.14
-            ),
-
-            0
-            30px
-            60px
-            rgba(
-              58,
-              74,
-              120,
-              0.09
-            );
-
-          animation:
-            bubbleFloat
-            var(--duration)
-            ease-in-out
-            infinite;
-
-          animation-delay:
-            var(--delay);
-
-          transition:
-            scale
-            0.35s
-            cubic-bezier(
-              0.34,
-              1.56,
-              0.64,
-              1
-            ),
-
-            filter
-            0.35s
-            ease,
-
-            box-shadow
-            0.35s
-            ease;
-
-          will-change:
-            translate,
-            rotate,
-            scale;
+            var(--gallery-surface);
+          box-shadow: 0 18px 50px rgba(23, 60, 55, 0.055);
         }
 
-
-        /* ===============================================
-           BUBBLE SIZES
-        =============================================== */
-
-        .skill-bubble.large {
-          width: 148px;
-          height: 148px;
-        }
-
-        .skill-bubble.medium {
-          width: 126px;
-          height: 126px;
-        }
-
-        .skill-bubble.small {
-          width: 104px;
-          height: 104px;
-        }
-
-
-        /* ===============================================
-           FLOATING ANIMATION
-        =============================================== */
-
-        @keyframes bubbleFloat {
-
-          0% {
-            translate:
-              0
-              0;
-
-            rotate:
-              0deg;
-          }
-
-          25% {
-            translate:
-              0
-              -7px;
-
-            rotate:
-              1.2deg;
-          }
-
-          50% {
-            translate:
-              0
-              -14px;
-
-            rotate:
-              -1.6deg;
-          }
-
-          75% {
-            translate:
-              0
-              -6px;
-
-            rotate:
-              1deg;
-          }
-
-          100% {
-            translate:
-              0
-              0;
-
-            rotate:
-              0deg;
-          }
-        }
-
-
-        /* ===============================================
-           GLASS HIGHLIGHT — subtle shimmer
-        =============================================== */
-
-        .skill-bubble::before {
-          content: "";
-
-          position: absolute;
-
-          top: 11%;
-          left: 18%;
-
-          width: 30%;
-          height: 17%;
-
-          border-radius: 50%;
-
-          background:
-            rgba(
-              255,
-              255,
-              255,
-              0.82
-            );
-
-          filter:
-            blur(5px);
-
-          transform:
-            rotate(-25deg);
-
-          pointer-events:
-            none;
-
-          animation:
-            highlightShimmer
-            5s
-            ease-in-out
-            infinite;
-
-          animation-delay:
-            var(--delay);
-        }
-
-        @keyframes highlightShimmer {
-
-          0%,
-          100% {
-            opacity: 0.82;
-          }
-
-          50% {
-            opacity: 0.55;
-          }
-        }
-
-
-        /* ===============================================
-           LOWER REFLECTION
-        =============================================== */
-
-        .skill-bubble::after {
-          content: "";
-
-          position: absolute;
-
-          right: 13%;
-          bottom: 13%;
-
-          width: 23%;
-          height: 13%;
-
-          border-radius: 50%;
-
-          background:
-            rgba(
-              58,
-              74,
-              120,
-              0.13
-            );
-
-          filter:
-            blur(7px);
-
-          transform:
-            rotate(-20deg);
-
-          pointer-events:
-            none;
-        }
-
-
-        /* ===============================================
-           CONTENT
-        =============================================== */
-
-        .bubble-content {
-          position: relative;
-
-          z-index: 5;
-
-          display: flex;
-
-          flex-direction: column;
-
+        .engineering-panel-top {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(200px, 0.82fr);
           align-items: center;
-
-          justify-content: center;
-
-          gap: 8px;
-
-          width: 100%;
-
-          padding: 10px;
-
-          text-align: center;
-
-          pointer-events:
-            none;
+          gap: 16px;
+          padding-bottom: 27px;
         }
 
-
-        /* ===============================================
-           ICON
-        =============================================== */
-
-        .skill-icon {
-          width: 34px;
-          height: 34px;
-
-          color: #3A4A78;
-
-          flex-shrink: 0;
-
-          transition:
-            transform
-            0.4s
-            cubic-bezier(
-              0.34,
-              1.56,
-              0.64,
-              1
-            ),
-
-            color
-            0.3s
-            ease;
+        .engineering-panel-kicker {
+          margin: 0 0 15px;
+          color: var(--gallery-status);
+          font-size: 11px;
+          font-weight: 500;
+          letter-spacing: 0.16em;
+          text-transform: uppercase;
         }
 
-        .large .skill-icon {
-          width: 40px;
-          height: 40px;
+        .engineering-panel-copy h3 {
+          max-width: 440px;
+          margin: 0;
+          color: var(--gallery-ink);
+          font-size: clamp(27px, 3vw, 38px);
+          font-weight: 600;
+          letter-spacing: -0.05em;
+          line-height: 1.12;
         }
 
-        .small .skill-icon {
-          width: 27px;
-          height: 27px;
+        .engineering-panel-description {
+          max-width: 430px;
+          margin: 14px 0 0;
+          color: var(--gallery-secondary);
+          font-size: 14px;
+          line-height: 1.7;
         }
 
-
-        /* ===============================================
-           CUSTOM ICON
-        =============================================== */
-
-        .custom-icon {
-          display: flex;
-
-          align-items: center;
-
-          justify-content: center;
-
-          min-width: 38px;
-
-          height: 38px;
-
-          padding:
-            0
-            7px;
-
-          border-radius:
-            10px;
-
-          background:
-            #3A4A78;
-
-          color:
-            #F0E4B8;
-
-          font-size:
-            15px;
-
-          font-weight:
-            900;
-
-          line-height:
-            1;
-
-          box-shadow:
-            0
-            7px
-            15px
-            rgba(
-              58,
-              74,
-              120,
-              0.20
-            );
-
-          transition:
-            transform
-            0.4s
-            cubic-bezier(
-              0.34,
-              1.56,
-              0.64,
-              1
-            ),
-
-            box-shadow
-            0.35s
-            ease;
+        .engineering-illustration-wrap {
+          display: grid;
+          min-width: 0;
+          place-items: center;
         }
 
-        .dsa-icon {
-          min-width:
-            60px;
-
-          font-size:
-            13px;
-        }
-
-
-        /* ===============================================
-           SKILL NAME
-        =============================================== */
-
-        .skill-name {
+        .engineering-illustration {
           display: block;
-
-          max-width:
-            105px;
-
-          color:
-            #3A4A78;
-
-          font-size:
-            11px;
-
-          font-weight:
-            800;
-
-          line-height:
-            1.15;
-
-          text-align:
-            center;
-
-          overflow-wrap:
-            anywhere;
-
-          transition:
-            color
-            0.3s
-            ease;
+          width: min(100%, 300px);
+          height: auto;
         }
 
-        .large .skill-name {
-          max-width:
-            120px;
+        .engineering-panel-bottom {
+          padding-top: 21px;
+          border-top: 1px solid var(--gallery-border);
         }
 
-
-        /* ===============================================
-           DESKTOP HOVER
-        =============================================== */
-
-        @media (
-          hover: hover
-        ) and (
-          pointer: fine
-        ) {
-
-          .skill-bubble:hover {
-            scale:
-              1.08;
-
-            filter:
-              brightness(1.07);
-
-            box-shadow:
-
-              inset
-              -22px
-              -28px
-              40px
-              rgba(
-                58,
-                74,
-                120,
-                0.18
-              ),
-
-              inset
-              15px
-              15px
-              30px
-              rgba(
-                255,
-                255,
-                255,
-                0.9
-              ),
-
-              0
-              24px
-              45px
-              rgba(
-                58,
-                74,
-                120,
-                0.24
-              ),
-
-              0
-              0
-              35px
-              rgba(
-                89,
-                106,
-                153,
-                0.25
-              );
-          }
-
-          .skill-bubble:hover
-          .skill-icon {
-            transform:
-              scale(1.18)
-              rotate(-7deg);
-          }
-
-          .skill-bubble:hover
-          .custom-icon {
-            transform:
-              scale(1.15)
-              rotate(-5deg);
-
-            box-shadow:
-              0
-              0
-              20px
-              rgba(
-                58,
-                74,
-                120,
-                0.35
-              );
-          }
-
-          .skill-bubble:hover
-          .skill-name {
-            color:
-              #596A99;
-          }
+        .engineering-skill-heading {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 20px;
+          margin-bottom: 14px;
+          color: var(--gallery-secondary);
+          font-size: 11px;
+          font-weight: 500;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
         }
 
-
-        /* ===============================================
-           BOTTOM TEXT — entrance
-        =============================================== */
-
-        .skills-bottom {
-          margin-top:
-            45px;
-
-          padding-top:
-            28px;
-
-          border-top:
-            1px solid
-            #D9CC9C;
-
-          opacity: 0;
-
-          translate:
-            0
-            25px;
-
-          transition:
-            opacity
-            0.9s
-            cubic-bezier(
-              0.22,
-              1,
-              0.36,
-              1
-            )
-            0.5s,
-
-            translate
-            0.9s
-            cubic-bezier(
-              0.22,
-              1,
-              0.36,
-              1
-            )
-            0.5s;
+        .engineering-skill-heading span:last-child {
+          color: var(--gallery-status);
+          font-variant-numeric: tabular-nums;
         }
 
-        .is-revealed .skills-bottom {
-          opacity: 1;
-          translate: 0 0;
+        .engineering-skill-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 9px;
+          margin: 0;
+          padding: 0;
+          list-style: none;
         }
 
-        .skills-bottom p {
-          max-width:
-            720px;
-
-          margin:
-            0;
-
-          color:
-            #596A99;
-
-          font-size:
-            17px;
-
-          line-height:
-            1.75;
+        .engineering-skill-item {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          min-width: 0;
+          min-height: 48px;
+          padding: 9px 11px;
+          border: 1px solid rgba(213, 216, 209, 0.85);
+          border-radius: 8px;
+          background: rgba(245, 245, 240, 0.62);
+          color: var(--gallery-ink);
+          font-size: 12px;
+          font-weight: 500;
+          line-height: 1.35;
         }
 
-
-        /* ===============================================
-           1100px
-        =============================================== */
-
-        @media (max-width: 1100px) {
-
-          .skills-section {
-            padding-left:
-              25px;
-
-            padding-right:
-              25px;
-          }
-
-          .skills-orbit {
-            height:
-              610px;
-          }
-
-          .skill-bubble.large {
-            width:
-              125px;
-
-            height:
-              125px;
-          }
-
-          .skill-bubble.medium {
-            width:
-              108px;
-
-            height:
-              108px;
-          }
-
-          .skill-bubble.small {
-            width:
-              88px;
-
-            height:
-              88px;
-          }
-
-          .skill-name {
-            max-width:
-              82px;
-
-            font-size:
-              9px;
-          }
-
-          .large .skill-name {
-            max-width:
-              100px;
-          }
+        .engineering-skill-logo {
+          display: block;
+          flex: 0 0 28px;
+          width: 28px;
+          height: 28px;
+          object-fit: contain;
         }
 
+        .engineering-skill-item span {
+          min-width: 0;
+          overflow-wrap: anywhere;
+        }
 
-        /* ===============================================
-           900px
-        =============================================== */
+        .engineering-footnote {
+          max-width: 600px;
+          margin: 30px 0 0 auto;
+          color: var(--gallery-secondary);
+          font-size: 13px;
+          line-height: 1.7;
+          text-align: right;
+        }
 
         @media (max-width: 900px) {
-
-          .skills-section {
-            padding:
-              80px
-              18px
-              90px;
+          .engineering-gallery-layout {
+            grid-template-columns: 1fr;
+            gap: 18px;
           }
 
-          .skills-orbit {
-            height:
-              560px;
+          .engineering-category-list {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 5px;
           }
 
-          .skill-bubble.large {
-            width:
-              108px;
-
-            height:
-              108px;
+          .engineering-category-tab {
+            grid-template-columns: 25px minmax(0, 1fr);
+            min-height: 54px;
+            padding: 7px 9px;
           }
 
-          .skill-bubble.medium {
-            width:
-              94px;
-
-            height:
-              94px;
-          }
-
-          .skill-bubble.small {
-            width:
-              78px;
-
-            height:
-              78px;
-          }
-
-          .skill-icon {
-            width:
-              26px;
-
-            height:
-              26px;
-          }
-
-          .large .skill-icon {
-            width:
-              31px;
-
-            height:
-              31px;
-          }
-
-          .small .skill-icon {
-            width:
-              22px;
-
-            height:
-              22px;
-          }
-
-          .custom-icon {
-            min-width:
-              30px;
-
-            height:
-              30px;
-
-            font-size:
-              11px;
-
-            border-radius:
-              8px;
-          }
-
-          .dsa-icon {
-            min-width:
-              44px;
-
-            font-size:
-              9px;
-          }
-
-          .skill-name {
-            max-width:
-              70px;
-
-            font-size:
-              8px;
-          }
-
-          .large .skill-name {
-            max-width:
-              88px;
+          .engineering-tab-arrow {
+            display: none;
           }
         }
 
-
-        /* ===============================================
-           700px
-        =============================================== */
-
-        @media (max-width: 700px) {
-
-          .skills-section {
-            padding:
-              70px
-              10px
-              80px;
+        @media (max-width: 640px) {
+          .engineering-heading-row {
+            display: block;
           }
 
-          .skills-header {
-            margin-bottom:
-              25px;
-
-            padding-left:
-              5px;
+          .engineering-intro {
+            max-width: 420px;
+            margin-top: 20px;
           }
 
-          .skills-label {
-            font-size:
-              10px;
+          .engineering-marquee {
+            padding: 6px 0;
           }
 
-          .skills-title {
-            font-size:
-              clamp(
-                36px,
-                11vw,
-                52px
-              );
+          .engineering-marquee-set {
+            gap: 27px;
+            padding: 9px 30px 9px 16px;
           }
 
-          .skills-orbit {
-            height:
-              500px;
+          .engineering-marquee-logo {
+            flex-basis: 38px;
+            width: 38px;
+            height: 38px;
           }
 
-          .skill-bubble.large {
-            width:
-              88px;
-
-            height:
-              88px;
+          .engineering-marquee-logo img {
+            width: 36px;
+            height: 36px;
           }
 
-          .skill-bubble.medium {
-            width:
-              78px;
-
-            height:
-              78px;
+          .engineering-category-list {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
           }
 
-          .skill-bubble.small {
-            width:
-              66px;
-
-            height:
-              66px;
+          .engineering-category-tab {
+            grid-template-columns: 24px minmax(0, 1fr);
+            min-height: 50px;
+            gap: 6px;
+            padding: 6px 8px;
           }
 
-          .skill-icon {
-            width:
-              21px;
-
-            height:
-              21px;
+          .engineering-tab-name {
+            font-size: 12px;
           }
 
-          .large .skill-icon {
-            width:
-              25px;
-
-            height:
-              25px;
+          .engineering-panel-top {
+            grid-template-columns: 1fr;
+            gap: 22px;
           }
 
-          .small .skill-icon {
-            width:
-              18px;
-
-            height:
-              18px;
+          .engineering-illustration-wrap {
+            justify-content: start;
           }
 
-          .bubble-content {
-            gap:
-              4px;
-
-            padding:
-              5px;
+          .engineering-illustration {
+            width: min(100%, 270px);
           }
 
-          .custom-icon {
-            min-width:
-              25px;
-
-            height:
-              25px;
-
-            padding:
-              0 5px;
-
-            border-radius:
-              6px;
-
-            font-size:
-              9px;
+          .engineering-skill-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
           }
 
-          .dsa-icon {
-            min-width:
-              36px;
-
-            font-size:
-              7px;
+          .engineering-skill-item {
+            gap: 8px;
+            padding: 8px;
+            font-size: 11px;
           }
 
-          .skill-name {
-            max-width:
-              58px;
-
-            font-size:
-              6.5px;
-
-            line-height:
-              1.05;
-          }
-
-          .large .skill-name {
-            max-width:
-              70px;
-          }
-
-          .skills-bottom {
-            margin-top:
-              30px;
-
-            padding-top:
-              22px;
-
-            padding-left:
-              5px;
-
-            padding-right:
-              5px;
-          }
-
-          .skills-bottom p {
-            font-size:
-              14px;
-
-            line-height:
-              1.6;
+          .engineering-footnote {
+            margin-left: 0;
+            text-align: left;
           }
         }
 
-
-        /* ===============================================
-           550px
-        =============================================== */
-
-        @media (max-width: 550px) {
-
-          .skills-section {
-            padding:
-              60px
-              6px
-              70px;
+        @media (max-width: 360px) {
+          .engineering-gallery {
+            padding-right: 16px;
+            padding-left: 16px;
           }
 
-          .skills-orbit {
-            height:
-              440px;
+          .engineering-category-tab {
+            grid-template-columns: 20px minmax(0, 1fr);
+            padding-right: 6px;
+            padding-left: 6px;
           }
 
-          .skill-bubble.large {
-            width:
-              74px;
-
-            height:
-              74px;
-          }
-
-          .skill-bubble.medium {
-            width:
-              66px;
-
-            height:
-              66px;
-          }
-
-          .skill-bubble.small {
-            width:
-              56px;
-
-            height:
-              56px;
-          }
-
-          .skill-icon {
-            width:
-              18px;
-
-            height:
-              18px;
-          }
-
-          .large .skill-icon {
-            width:
-              21px;
-
-            height:
-              21px;
-          }
-
-          .small .skill-icon {
-            width:
-              15px;
-
-            height:
-              15px;
-          }
-
-          .bubble-content {
-            gap:
-              3px;
-          }
-
-          .custom-icon {
-            min-width:
-              22px;
-
-            height:
-              22px;
-
-            font-size:
-              7px;
-          }
-
-          .dsa-icon {
-            min-width:
-              31px;
-
-            font-size:
-              6px;
-          }
-
-          .skill-name {
-            max-width:
-              48px;
-
-            font-size:
-              5.5px;
-          }
-
-          .large .skill-name {
-            max-width:
-              58px;
+          .engineering-panel {
+            padding: 20px 16px;
           }
         }
-
-
-        /* ===============================================
-           425px
-        =============================================== */
-
-        @media (max-width: 425px) {
-
-          .skills-section {
-            padding:
-              55px
-              3px
-              65px;
-          }
-
-          .skills-orbit {
-            height:
-              400px;
-          }
-
-          .skill-bubble.large {
-            width:
-              65px;
-
-            height:
-              65px;
-          }
-
-          .skill-bubble.medium {
-            width:
-              58px;
-
-            height:
-              58px;
-          }
-
-          .skill-bubble.small {
-            width:
-              49px;
-
-            height:
-              49px;
-          }
-
-          .skill-icon {
-            width:
-              16px;
-
-            height:
-              16px;
-          }
-
-          .large .skill-icon {
-            width:
-              18px;
-
-            height:
-              18px;
-          }
-
-          .small .skill-icon {
-            width:
-              13px;
-
-            height:
-              13px;
-          }
-
-          .bubble-content {
-            gap:
-              2px;
-
-            padding:
-              3px;
-          }
-
-          .custom-icon {
-            min-width:
-              19px;
-
-            height:
-              19px;
-
-            padding:
-              0 3px;
-
-            border-radius:
-              5px;
-
-            font-size:
-              6px;
-          }
-
-          .dsa-icon {
-            min-width:
-              27px;
-
-            font-size:
-              5px;
-          }
-
-          .skill-name {
-            max-width:
-              42px;
-
-            font-size:
-              4.8px;
-
-            line-height:
-              1;
-          }
-
-          .large .skill-name {
-            max-width:
-              51px;
-          }
-        }
-
-
-        /* ===============================================
-           375px
-        =============================================== */
-
-        @media (max-width: 375px) {
-
-          .skills-section {
-            padding:
-              50px
-              2px
-              60px;
-          }
-
-          .skills-title {
-            font-size:
-              34px;
-          }
-
-          .skills-orbit {
-            height:
-              360px;
-          }
-
-          .skill-bubble.large {
-            width:
-              58px;
-
-            height:
-              58px;
-          }
-
-          .skill-bubble.medium {
-            width:
-              52px;
-
-            height:
-              52px;
-          }
-
-          .skill-bubble.small {
-            width:
-              44px;
-
-            height:
-              44px;
-          }
-
-          .skill-icon {
-            width:
-              14px;
-
-            height:
-              14px;
-          }
-
-          .large .skill-icon {
-            width:
-              16px;
-
-            height:
-              16px;
-          }
-
-          .small .skill-icon {
-            width:
-              11px;
-
-            height:
-              11px;
-          }
-
-          .custom-icon {
-            min-width:
-              17px;
-
-            height:
-              17px;
-
-            font-size:
-              5px;
-
-            border-radius:
-              4px;
-          }
-
-          .dsa-icon {
-            min-width:
-              24px;
-
-            font-size:
-              4.5px;
-          }
-
-          .skill-name {
-            max-width:
-              38px;
-
-            font-size:
-              4.2px;
-          }
-
-          .large .skill-name {
-            max-width:
-              46px;
-          }
-        }
-
-
-        /* ===============================================
-           320px
-        =============================================== */
-
-        @media (max-width: 320px) {
-
-          .skills-section {
-            padding:
-              45px
-              1px
-              55px;
-          }
-
-          .skills-header {
-            margin-bottom:
-              20px;
-
-            padding-left:
-              5px;
-          }
-
-          .skills-label {
-            font-size:
-              8px;
-
-            letter-spacing:
-              0.17em;
-          }
-
-          .skills-title {
-            font-size:
-              30px;
-
-            letter-spacing:
-              -0.05em;
-          }
-
-          .skills-orbit {
-            height:
-              330px;
-          }
-
-          .skill-bubble.large {
-            width:
-              52px;
-
-            height:
-              52px;
-          }
-
-          .skill-bubble.medium {
-            width:
-              46px;
-
-            height:
-              46px;
-          }
-
-          .skill-bubble.small {
-            width:
-              40px;
-
-            height:
-              40px;
-          }
-
-          .bubble-content {
-            gap:
-              1px;
-
-            padding:
-              2px;
-          }
-
-          .skill-icon {
-            width:
-              12px;
-
-            height:
-              12px;
-          }
-
-          .large .skill-icon {
-            width:
-              14px;
-
-            height:
-              14px;
-          }
-
-          .small .skill-icon {
-            width:
-              10px;
-
-            height:
-              10px;
-          }
-
-          .custom-icon {
-            min-width:
-              15px;
-
-            height:
-              15px;
-
-            padding:
-              0 2px;
-
-            border-radius:
-              3px;
-
-            font-size:
-              4px;
-          }
-
-          .dsa-icon {
-            min-width:
-              21px;
-
-            font-size:
-              3.5px;
-          }
-
-          .skill-name {
-            max-width:
-              34px;
-
-            font-size:
-              3.7px;
-
-            line-height:
-              1;
-          }
-
-          .large .skill-name {
-            max-width:
-              41px;
-          }
-
-          .skills-bottom {
-            margin-top:
-              20px;
-
-            padding-top:
-              16px;
-
-            padding-left:
-              5px;
-
-            padding-right:
-              5px;
-          }
-
-          .skills-bottom p {
-            font-size:
-              11px;
-
-            line-height:
-              1.5;
-          }
-        }
-
-
-        /* ===============================================
-           TOUCH DEVICES
-        =============================================== */
-
-        @media (
-          hover: none
-        ),
-        (
-          pointer: coarse
-        ) {
-
-          .skill-position {
-            transform:
-              translate3d(
-                0,
-                0,
-                0
-              ) !important;
-
-            transition:
-              opacity
-              0.85s
-              cubic-bezier(
-                0.22,
-                1,
-                0.36,
-                1
-              )
-              var(--enter-delay, 0s),
-
-              scale
-              0.9s
-              cubic-bezier(
-                0.34,
-                1.56,
-                0.64,
-                1
-              )
-              var(--enter-delay, 0s);
-          }
-        }
-
-
-        /* ===============================================
-           REDUCED MOTION
-        =============================================== */
-
-        @media (
-          prefers-reduced-motion: reduce
-        ) {
-
-          .skill-bubble {
-            animation:
-              none !important;
-          }
-
-          .skill-bubble::before {
-            animation:
-              none !important;
-          }
-
-          .skill-position {
-            transform:
-              translate3d(
-                var(--move-x),
-                var(--move-y),
-                0
-              ) !important;
-
-            opacity:
-              1 !important;
-
-            scale:
-              1 !important;
-
-            transition:
-              none !important;
-          }
-
-          .skills-label,
-          .skills-title,
-          .skills-bottom {
-            opacity:
-              1 !important;
-
-            translate:
-              0
-              0 !important;
-
-            filter:
-              none !important;
-
-            transition:
-              none !important;
-          }
-
-          .skills-title-line {
-            translate:
-              0
-              0 !important;
-
-            transition:
-              none !important;
-          }
-
-          .skills-label-line {
-            scale:
-              1
-              1 !important;
-
-            transition:
-              none !important;
-          }
-
-          .skills-title-accent {
-            animation:
-              none !important;
-
-            -webkit-text-fill-color:
-              #596A99;
-
-            background:
-              none;
-          }
-        }
-
       `}</style>
     </section>
   );
