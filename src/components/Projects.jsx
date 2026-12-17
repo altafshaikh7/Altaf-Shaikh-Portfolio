@@ -213,7 +213,7 @@ const projects = [
     github:
       "https://github.com/altafshaikh7/Satellite-Sensing-AI",
 
-    live: null,
+    live: "https://satellite-sensing-ai.vercel.app/",
   },
 
   // =====================================================
